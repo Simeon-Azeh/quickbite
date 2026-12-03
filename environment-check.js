@@ -1,0 +1,1 @@
+console.log("QuickBite development environment is ready!")
