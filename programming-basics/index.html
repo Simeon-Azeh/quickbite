@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite | Programming Basics</title>
+  <!-- An external stylesheet keeps presentation separate from structure. -->
+  <link rel="stylesheet" href="style.css">
+  <!-- defer runs the script after the HTML has been read. -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>QuickBite</h1>
+    <p>Good food. Delivered fast.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="menu-heading">
+      <h2 id="menu-heading">Our Menu</h2>
+      <p>Explore our fictional meals and prices in FCFA.</p>
+      <!-- JavaScript adds the meals from an array. -->
+      <ul id="meal-list"></ul>
+    </section>
+
+    <section aria-labelledby="subtotal-heading">
+      <h2 id="subtotal-heading">Calculate Your Subtotal</h2>
+      <p id="exercise-note">Choose a meal and enter a positive whole-number quantity to calculate your subtotal.</p>
+      <form aria-describedby="exercise-note">
+        <!-- Each label connects to its control using matching for and id values. -->
+        <label for="meal-select">Meal</label>
+        <select id="meal-select" name="meal">
+          <option value="">Choose a meal</option>
+        </select>
+
+        <label for="quantity">Quantity</label>
+        <input id="quantity" name="quantity" type="number" min="1" step="1" value="2">
+
+        <!-- type="button" prevents this button from submitting the form. -->
+        <button id="calculate-btn" type="button">Calculate Subtotal</button>
+
+        <label for="result">Subtotal (FCFA)</label>
+        <output id="result" name="subtotal" for="meal-select quantity" aria-live="polite"></output>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
