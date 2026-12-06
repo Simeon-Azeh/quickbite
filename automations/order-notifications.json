@@ -1,0 +1,142 @@
+{
+  "name": "QuickBite - Order Notification",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "89baafc5-d2b6-4405-8c38-7a2339cfe42a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"order_id\": \"QB-1001\",\n  \"customer_name\": \"Alex\",\n  \"customer_email\": \"alex@example.com\",\n  \"meal\": \"Classic Burger\",\n  \"quantity\": 3,\n  \"price\": 2500,\n  \"order_status\": \"confirmed\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "aa00ced8-b065-4b96-b705-87a709f2db81",
+      "name": "Sample Order Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "771e54d2-821d-44e3-810f-409204e3d70e",
+              "leftValue": "={{ $json.order_status }}",
+              "rightValue": "=confirmed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "5751a25e-ab27-4a23-aa58-d3295f779f99",
+      "name": "Check Order Status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c5730983-9221-478a-8101-44e6ad5aa4b9",
+              "name": "subtotal",
+              "value": "={{ $json.price * $json.quantity }}",
+              "type": "number"
+            },
+            {
+              "id": "403a135e-ad95-4219-894a-d466b231e15b",
+              "name": "notification",
+              "value": "=Hello {{ $json.customer_name }}! Your QuickBite order {{ $json.order_id }} for {{ $json.quantity }} X {{ $json.meal }} has been confirmed. Your subtotal is {{ $json.price * $json.quantity }} FCFA. Thank you for choosing QuickBite",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "3b9b18fd-ec9b-41a4-bab2-2ef7b31bda25",
+      "name": "Generate Notification"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Sample Order Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Order Data": {
+      "main": [
+        [
+          {
+            "node": "Check Order Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Order Status": {
+      "main": [
+        [
+          {
+            "node": "Generate Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0b68e867-caac-4cd0-80a1-87a0094a2180",
+  "meta": {
+    "instanceId": "29f91046e2037c448b8421443b2fdc55dd09927b792170fb9bd95b7c7362bb73"
+  },
+  "nodeGroups": [],
+  "id": "59KdZVXHDJ8ZHUIy",
+  "tags": []
+}

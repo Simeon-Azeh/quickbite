@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite | Good food. Delivered fast.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header container">
+    <a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
+        <li><a class="nav-link" href="#food-menu">Food menu</a></li>
+        <li><a class="nav-link nav-link--cart" href="#shopping-cart" aria-describedby="cart-placeholder">Cart (0)</a></li>
+      </ul>
+    </nav>
+    <p class="placeholder-note" id="cart-placeholder">Cart (0) is a placeholder. The shopping cart is not functional yet.</p>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Good food. Delivered fast.</h1>
+      <p class="hero-introduction">Welcome to QuickBite! Discover a fictional food ordering experience, built step by step as a learning project.</p>
+      <p class="hero-action"><a class="button" href="#food-menu">Browse meals</a></p>
+    </section>
+
+    <aside class="demo-notice" aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Educational project</h2>
+      <p>Demo only: no real payments or deliveries.</p>
+    </aside>
+
+    <section class="planned-features" aria-labelledby="planned-heading">
+      <h2 id="planned-heading">Coming in later milestones</h2>
+      <p>These features are planned and are not available yet.</p>
+
+      <div class="card-grid">
+      <section class="content-card" id="food-menu" aria-labelledby="food-menu-heading" tabindex="-1">
+        <h3 id="food-menu-heading">Food menu — planned for milestone 2</h3>
+        <p>You will be able to browse available fictional meals, search by name, and filter by category. Prices will be shown in FCFA.</p>
+      </section>
+
+      <section class="content-card" id="shopping-cart" aria-labelledby="shopping-cart-heading" tabindex="-1">
+        <h3 id="shopping-cart-heading">Shopping cart — planned for milestone 3</h3>
+        <p>You will be able to add meals, change quantities, remove items, and review totals. The current Cart (0) link only leads to this notice.</p>
+      </section>
+
+      <section class="content-card" id="administrator-sign-in" aria-labelledby="administrator-heading" tabindex="-1">
+        <h3 id="administrator-heading">Administrator sign-in — planned for milestone 5</h3>
+        <p>Authorized staff will be able to sign in securely to manage meals and orders. Sign-in is not available yet.</p>
+      </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-layout">
+    <p><a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a> — Good food. Delivered fast.</p>
+    <nav aria-label="Footer navigation">
+      <a class="nav-link" href="#administrator-sign-in">Administrator sign-in (planned)</a>
+    </nav>
+    </div>
+  </footer>
+</body>
+</html>

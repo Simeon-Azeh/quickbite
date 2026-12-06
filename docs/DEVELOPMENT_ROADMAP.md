@@ -43,7 +43,7 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 | Track / task | Small implementation task and deliverable | Acceptance criterion | Suggested tests |
 | --- | --- | --- | --- |
-| [ ] M01-T01 | Inspect entry points and map the homepage sections/navigation to existing files. | Reviewable file scope and destination map exist; unrelated lessons are excluded. | Check destination paths and existing behavior before changes. |
+| [x] M01-T01 | Inspect entry points and map the homepage sections/navigation to existing files. | Reviewable file scope and destination map exist; unrelated lessons are excluded. | Check destination paths and existing behavior before changes. |
 | [ ] M01-T02 | Build semantic header, hero, demo notice, navigation section, and footer. | Exact tagline, Browse meals action, and fictional-service notice appear; no account gate. | Check heading order, link behavior, keyboard traversal, and page title. |
 | [ ] M01-T03 | Apply brand styles, responsive layout, focus states, and font fallbacks. | No clipping at 320/768/1280 CSS pixels or 200% text zoom; readable contrast. | Inspect each viewport, keyboard focus, and font-loading failure. |
 
