@@ -1,0 +1,38 @@
+[
+  {
+    "id": "classic-burger",
+    "name": "Classic Burger",
+    "description": "A satisfying burger with a juicy patty, crisp lettuce, and a soft bun.",
+    "category": "Burgers",
+    "image_reference": "assets/images/classic-burger.jpg",
+    "price_fcfa": 2500,
+    "is_available": true
+  },
+  {
+    "id": "margherita-pizza",
+    "name": "Margherita Pizza",
+    "description": "A golden pizza topped with tomato sauce, melted cheese, and basil.",
+    "category": "Pizza",
+    "image_reference": "assets/images/margherita-pizza.jpg",
+    "price_fcfa": 4000,
+    "is_available": true
+  },
+  {
+    "id": "grilled-chicken",
+    "name": "Grilled Chicken",
+    "description": "Tender grilled chicken with a savoury seasoning and a golden finish.",
+    "category": "Chicken",
+    "image_reference": "assets/images/grilled-chicken.jpg",
+    "price_fcfa": 3000,
+    "is_available": true
+  },
+  {
+    "id": "chicken-shawarma",
+    "name": "Chicken Shawarma",
+    "description": "Seasoned chicken, crunchy vegetables, and a creamy sauce in a soft wrap.",
+    "category": "Wraps",
+    "image_reference": "assets/images/chicken-shawarma.jpg",
+    "price_fcfa": 2000,
+    "is_available": true
+  }
+]

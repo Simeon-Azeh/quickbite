@@ -14,7 +14,7 @@ Reviewed references:
 - **Database:** [DATABASE_PLAN.md](DATABASE_PLAN.md)
 - **Notification reference:** [order-notifications.json](../automations/order-notifications.json)
 
-All milestones and implementation tasks start **Not started**. Existing exercises and workflow exports are references, not evidence that the planned product meets its acceptance criteria. `[ ]` means pending; change to `[x]` only after implementation and review evidence exist. IDs are stable; each task row is a separate, independently reviewable unit of work. The final landing-page brief expands M01 rather than adding another milestone.
+All milestones and implementation tasks start **Not started**. Existing exercises and workflow exports are references, not evidence that the planned product meets its acceptance criteria. `[ ]` means pending; `[x]` records completed implementation with review evidence. Outstanding browser acceptance checks are recorded separately and are not implied to have passed. IDs are stable; each task row is a separate, independently reviewable unit of work. The final landing-page brief expands M01 rather than adding another milestone.
 
 For every task, the milestone prerequisites and relevant documents apply. Complete task rows in order unless an explicit dependency says otherwise. Each row states its implementation scope/deliverable, acceptance criterion, and suggested verification. Keep changes limited to that task and report files changed, checks performed, checks omitted, and remaining risks. Do not bundle the whole milestone into one Codex request.
 
@@ -31,7 +31,7 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 ## M01 — Build the QuickBite landing page
 
-**Status:** Not started. **Priority:** MVP foundation.
+**Status:** Implementation complete; browser acceptance checks pending. **Priority:** MVP foundation.
 
 **Objective:** Deliver a branded, responsive homepage with clear entry into the ordering journey.
 
@@ -44,14 +44,14 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 | Track / task | Small implementation task and deliverable | Acceptance criterion | Suggested tests |
 | --- | --- | --- | --- |
 | [x] M01-T01 | Inspect entry points and map the homepage sections/navigation to existing files. | Reviewable file scope and destination map exist; unrelated lessons are excluded. | Check destination paths and existing behavior before changes. |
-| [ ] M01-T02 | Build semantic header, hero, demo notice, navigation section, and footer. | Exact tagline, Browse meals action, and fictional-service notice appear; no account gate. | Check heading order, link behavior, keyboard traversal, and page title. |
-| [ ] M01-T03 | Apply brand styles, responsive layout, focus states, and font fallbacks. | No clipping at 320/768/1280 CSS pixels or 200% text zoom; readable contrast. | Inspect each viewport, keyboard focus, and font-loading failure. |
+| [x] M01-T02 | Build semantic header, hero, demo notice, navigation section, and footer. | Exact tagline, Browse meals action, and fictional-service notice appear; no account gate. | Check heading order, link behavior, keyboard traversal, and page title. |
+| [x] M01-T03 | Apply brand styles, responsive layout, focus states, and font fallbacks. | No clipping at 320/768/1280 CSS pixels or 200% text zoom; readable contrast. | Inspect each viewport, keyboard focus, and font-loading failure. |
 
 **Relevant documents:** Brief brand/phases; Instructions; PRD sections 1, 6–7; Journeys customer steps 1–2; Wireframes screen 1. **Milestone acceptance:** All three rows pass; links either reach built screens or clearly marked in-page milestone notices without broken destinations.
 
 ## M02 — Build the dynamic food menu
 
-**Status:** Not started. **Priority:** MVP, F01–F02; prepare F03.
+**Status:** Implementation complete; browser acceptance checks pending. **Priority:** MVP, F01–F02; prepare F03.
 
 **Objective:** Render and explore the available menu from temporary fictional data.
 
@@ -63,11 +63,24 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 | Track / task | Small implementation task and deliverable | Acceptance criterion | Suggested tests |
 | --- | --- | --- | --- |
-| [ ] M02-T01 | Define meal fixture and render available meal cards. | Every available meal shows image, name, description, category, and integer FCFA price; unavailable meals cannot be ordered. | Render all fixtures; verify image alternatives, safe text, and unavailable records. |
-| [ ] M02-T02 | Add labeled search, category filtering, reset, and no-results feedback. | Case-insensitive name search and category combine correctly; reset restores available meals. | Search “burger”; combine incompatible category; clear inputs. |
-| [ ] M02-T03 | Complete responsive cards and loading/error/empty states; replace the staged Home menu destination. | Mobile cards fit; failed load is distinct from no available meals; Home reaches Menu. | Empty fixture, simulated load failure/retry, keyboard and viewport checks. |
+| [x] M02-T01 | Define meal fixture and render available meal cards. | Every available meal shows image, name, description, category, and integer FCFA price; unavailable meals cannot be ordered. | Render all fixtures; verify image alternatives, safe text, and unavailable records. |
+| [x] M02-T02 | Add labeled search, category filtering, reset, and no-results feedback. | Case-insensitive name search and category combine correctly; reset restores available meals. | Search “burger”; combine incompatible category; clear inputs. |
+| [x] M02-T03 | Complete responsive cards and loading/error/empty states; replace the staged Home menu destination. | Mobile cards fit; failed load is distinct from no available meals; Home reaches Menu. | Empty fixture, simulated load failure/retry, keyboard and viewport checks. |
 
 **Relevant documents:** PRD F01–F02, A01–A02; Journeys exploration/exceptions; Wireframes screen 2; Database `meals`. **Milestone acceptance:** Menu criteria and states pass with mock data; no database dependence.
+
+## Progress recorded - 7 December 2026
+
+- [x] Homepage: entry-point inspection, semantic HTML, branded responsive styling, and visual refinements completed (M01-T01 through M01-T03). Root files: `index.html` and `style.css`. User browser feedback informed button/card refinements.
+- [x] Menu rendering: four available fictional meals, stable IDs, existing images, integer FCFA prices, and standardized Chicken Shawarma spelling implemented in `menu.html`, `menu.js`, and `data/meals.json` (M02-T01).
+- [x] Search/filtering: trimmed case-insensitive name search, available-data categories, combined filtering, reset, result counts, and accessible no-match feedback implemented (M02-T02).
+- [x] States/navigation: loading, validation/error handling, guarded Retry, empty catalogue, no-match distinction, responsive refinements, and homepage-to-menu navigation implemented (M02-T03). Cart and administrator notices remain placeholders.
+
+**Checks performed:** HTML/link/ARIA/heading checks; JavaScript syntax; simulated DOM/fetch tests for cards, availability, filters/reset, source preservation, HTTP/network/JSON/schema errors, loading, empty/no-match states, Retry recovery/concurrency, busy flags, and focus recovery. Local Python HTTP checks covered pages/data/scripts/styles/images. Selected homepage colour contrast ratios were calculated during initial styling.
+
+**Still pending:** Browser checks at 320/768/1280 CSS pixels and 200% text zoom; visual layout/image cropping; manual keyboard/skip-link/focus testing; actual screen-reader announcements; browser console/network review; final rendered contrast/font-fallback checks. M01/M02 implementation is complete, but full browser acceptance has not been established. User visual feedback and automated checks do not replace these remaining checks.
+
+**Next:** M03, shopping cart and mock checkout. All M03 and later implementation tasks remain Not started. No working cart, checkout, authentication, database, external integration, or automation has been added to the application. Existing educational exercises remain unchanged. This progress update does not commit changes.
 
 ## M03 — Implement cart and checkout with local/mock data
 
@@ -323,14 +336,14 @@ All entries start **Not started**. Schedule individually after M05; they are not
 
 ## Detailed implementation task — M01 landing page
 
-**Task bundle:** M01-T01 through M01-T03, executed and reviewed separately. **Initial status:** Not started. **Objective:** Build only the QuickBite homepage shown in Wireframes screen 1 using beginner-friendly HTML/CSS, preserving existing exercises and application behavior.
+**Task bundle:** M01-T01 through M01-T03, executed and reviewed separately. **Current status:** Implementation complete; browser acceptance checks pending. **Objective:** Build only the QuickBite homepage shown in Wireframes screen 1 using beginner-friendly HTML/CSS, preserving existing exercises and application behavior.
 
 ### Inputs, prerequisites, and file scope
 
-- [ ] Read Brief, Instructions, PRD sections 1/6/7, Journeys customer discovery, and Wireframes screen 1. Database plan is context only; no data work belongs here.
-- [ ] Inspect the current workspace and entry page before editing. Record the actual homepage HTML and stylesheet paths in the implementation summary; filenames are deliberately not assumed by this roadmap.
+- [x] Read Brief, Instructions, PRD sections 1/6/7, Journeys customer discovery, and Wireframes screen 1. Database plan is context only; no data work belongs here.
+- [x] Inspect the current workspace and entry page before editing. Record the actual homepage HTML and stylesheet paths in the implementation summary; filenames are deliberately not assumed by this roadmap.
 - [ ] Reuse an existing entry point where suitable. Limit edits to the homepage and its required local styles/assets. Do not alter `programming-basics/`, planning documents, automation exports, authentication, or unrelated pages to build this task.
-- [ ] Keep HTML/CSS/JavaScript as the stack; no package installation, framework, database, or API work. Do not add JavaScript unless a concrete homepage interaction requires it.
+- [x] Keep HTML/CSS/JavaScript as the stack; no package installation, framework, database, or API work. Do not add JavaScript unless a concrete homepage interaction requires it.
 
 ### Required structure and behavior
 
@@ -345,9 +358,9 @@ All entries start **Not started**. Schedule individually after M05; they are not
 
 ### Expected deliverables
 
-- [ ] One reviewable semantic homepage change (M01-T02), following the file/destination map from M01-T01.
-- [ ] Minimal responsive branded styling and focus behavior (M01-T03), with assets only when required.
-- [ ] Implementation summary listing changed files, working/staged navigation, checks and outcomes, and checks that could not be run. Screenshots may be attached to the review if tooling permits; no screenshot tooling dependency is required.
+- [x] One reviewable semantic homepage change (M01-T02), following the file/destination map from M01-T01.
+- [x] Minimal responsive branded styling and focus behavior (M01-T03), with assets only when required.
+- [x] Implementation summary listing changed files, working/staged navigation, checks and outcomes, and checks that could not be run. Screenshots may be attached to the review if tooling permits; no screenshot tooling dependency is required.
 
 ### Acceptance checklist and suggested verification
 

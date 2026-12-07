@@ -305,3 +305,169 @@ a {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 }
+
+/* Menu-only styles preserve the existing homepage layout. */
+.menu-page .menu-introduction {
+  padding-block: var(--space-5);
+}
+
+.menu-page .menu-introduction > h1 {
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+.menu-page .menu-introduction > p {
+  max-width: 60ch;
+  color: var(--color-muted);
+}
+
+.menu-page .meal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.menu-page .meal-card {
+  min-width: 0;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-card);
+}
+
+.menu-page .meal-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-medium) var(--radius-medium) 0 0;
+}
+
+.menu-page .meal-card__content {
+  padding: var(--space-4);
+}
+
+.menu-page .meal-card__name {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.menu-page .meal-card__category {
+  margin-top: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.menu-page .meal-card__category,
+.menu-page .meal-card__description {
+  color: var(--color-muted);
+}
+
+.menu-page .meal-card__price {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.menu-page main > .demo-notice {
+  margin-bottom: var(--space-6);
+}
+
+.menu-page .menu-filters {
+  min-width: 0;
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-pink);
+}
+
+.menu-page .menu-filters legend {
+  padding-inline: var(--space-1);
+  font-weight: 700;
+}
+
+.menu-page .menu-filter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.menu-page .menu-filter-field {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.menu-page .menu-filter-field label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.menu-page .menu-filter-field input,
+.menu-page .menu-filter-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-small);
+  background: var(--color-white);
+  color: var(--color-charcoal);
+  font: inherit;
+}
+
+.menu-page .menu-filter-field input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.menu-page .menu-filters:disabled {
+  background: var(--color-grey);
+}
+
+.menu-page .button {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-page .button:disabled {
+  cursor: wait;
+  background: var(--color-grey);
+  color: var(--color-muted);
+}
+
+/* Explicitly preserve hidden Retry despite the shared button display rule. */
+.menu-page [hidden] {
+  display: none;
+}
+
+.menu-page #menu-status:not(:empty) {
+  padding: var(--space-3);
+  background: var(--color-grey);
+  border-radius: var(--radius-small);
+}
+
+.menu-page .meal-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-page .meal-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.menu-page .meal-card__content > p {
+  margin-top: 0;
+}
+
+.menu-page .meal-card__content > .meal-card__price {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}

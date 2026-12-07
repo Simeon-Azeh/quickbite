@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food menu | QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="menu.js" defer></script>
+</head>
+<body class="menu-page">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header container">
+    <a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li><a class="nav-link" href="menu.html" aria-current="page">Food menu</a></li>
+        <li><a class="nav-link nav-link--cart" href="index.html#shopping-cart" aria-describedby="cart-placeholder">Cart (0)</a></li>
+      </ul>
+    </nav>
+    <p class="placeholder-note" id="cart-placeholder">Cart (0) is a placeholder. The shopping cart is not functional yet.</p>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1">
+    <section class="menu-introduction" aria-labelledby="menu-heading">
+      <h1 id="menu-heading">Food menu</h1>
+      <p>Good food. Delivered fast.</p>
+      <p>Explore our fictional meals and find your next favourite. All prices are in FCFA.</p>
+      <fieldset class="menu-filters" id="menu-filters" disabled>
+        <legend>Find a meal</legend>
+        <div class="menu-filter-fields">
+          <div class="menu-filter-field">
+            <label for="meal-search">Search by meal name</label>
+            <input id="meal-search" type="search" placeholder="For example, burger" aria-controls="meal-list">
+          </div>
+          <div class="menu-filter-field">
+            <label for="meal-category">Category</label>
+            <select id="meal-category" aria-controls="meal-list">
+              <option value="">All categories</option>
+            </select>
+          </div>
+          <button class="button" id="clear-filters" type="button">Clear filters</button>
+        </div>
+      </fieldset>
+      <p id="menu-status" role="status" aria-atomic="true"></p>
+      <button class="button" id="retry-menu" type="button" hidden>Retry loading meals</button>
+      <noscript><p>Enable JavaScript to view the food menu.</p></noscript>
+      <div class="meal-grid" id="meal-list"></div>
+    </section>
+
+    <aside class="demo-notice" aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Educational project</h2>
+      <p>Demo only: no real payments or deliveries.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-layout">
+      <p><a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a> — Good food. Delivered fast.</p>
+      <nav aria-label="Footer navigation">
+        <a class="nav-link" href="index.html#administrator-sign-in">Administrator sign-in (planned)</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
