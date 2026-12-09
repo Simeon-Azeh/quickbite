@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator dashboard | QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="admin-dashboard.js" defer></script>
+  <script src="admin-meals-page.js" defer></script>
+  <script src="admin-orders-page.js" defer></script>
+  <script src="admin.js" defer></script>
+  <script src="admin-support-page.js" defer></script>
+</head>
+<body class="admin-page admin-dashboard">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header container">
+    <a class="brand" href="index.html">QuickBite</a>
+    <nav aria-label="Administrator navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#overview">Overview</a></li>
+        <li><a class="nav-link" href="#meal-management">Meal management</a></li>
+        <li><a class="nav-link" href="#order-management">Order management</a></li>
+        <li><button id="admin-signout" class="button" type="button" disabled>Sign out</button></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container admin-layout" id="main-content" tabindex="-1">
+    <h1>Administrator dashboard</h1>
+    <p>A clear view of QuickBite's fictional order activity.</p>
+    <p class="demo-notice">Demo only: no real payments or deliveries.</p>
+    <p id="admin-feedback" role="status" aria-live="polite">Checking your session…</p>
+    <div id="admin-errors" role="alert" tabindex="-1" hidden></div>
+    <section id="overview" class="dashboard-section" aria-labelledby="overview-heading" tabindex="-1">
+      <div class="dashboard-section-header">
+        <h2 id="overview-heading">Overview</h2>
+        <button id="dashboard-refresh" class="button" type="button" disabled>Refresh overview</button>
+      </div>
+      <p>All-time simulated orders. Pending, Preparing, Out for delivery and Delivered orders count; Cancelled orders do not. These figures are not actual payments received or realized revenue.</p>
+      <p id="dashboard-status" role="status" aria-live="polite" aria-atomic="true">Waiting for administrator verification…</p>
+      <div id="dashboard-error" role="alert" hidden>
+        <p id="dashboard-error-message"></p>
+        <button id="dashboard-retry" class="button" type="button">Retry dashboard</button>
+      </div>
+      <div id="dashboard-content" hidden aria-busy="false">
+        <dl class="dashboard-metrics">
+          <div class="content-card"><dt>Non-cancelled simulated orders</dt><dd id="dashboard-order-count"></dd></div>
+          <div class="content-card"><dt>Total simulated order value</dt><dd id="dashboard-order-value"></dd></div>
+        </dl>
+        <section aria-labelledby="recent-orders-heading">
+          <h3 id="recent-orders-heading">Recent orders</h3>
+          <p>The ten newest saved simulated orders, including Cancelled orders. Dates use your browser's local time.</p>
+          <p id="dashboard-empty" hidden>No orders yet. Saved demo orders will appear here.</p>
+          <ul id="dashboard-recent-orders" class="dashboard-orders" aria-label="Recent saved orders"></ul>
+        </section>
+      </div>
+    </section>
+    <section id="meal-management" class="content-card dashboard-section" aria-labelledby="meal-management-heading" tabindex="-1">
+      <div class="dashboard-section-header">
+        <h2 id="meal-management-heading">Meal management</h2>
+        <div class="meal-admin-actions">
+          <button class="button" id="meal-add" type="button" disabled>Add meal</button>
+          <button class="nav-link" id="meal-refresh" type="button" disabled>Refresh meals</button>
+        </div>
+      </div>
+      <p>View every meal, including unavailable meals. Mark a meal unavailable for reversible removal from the food menu. Permanent deletion preserves historical order snapshots.</p>
+      <p id="meal-admin-status" role="status" aria-live="polite" aria-atomic="true">Waiting for administrator verification…</p>
+      <div id="meal-admin-error" role="alert" tabindex="-1" hidden></div>
+      <p id="meal-admin-empty" hidden>No meals yet. Choose Add meal to create a fictional meal.</p>
+      <ul id="meal-admin-list" class="meal-admin-list" aria-label="All meals"></ul>
+      <form id="meal-editor" class="admin-form" action="/api/admin/meals" method="post" novalidate hidden>
+        <h3 id="meal-editor-heading">Add meal</h3>
+        <p id="meal-editor-id">An identifier will be generated when saved.</p>
+        <fieldset id="meal-editor-fields">
+          <legend>Fictional meal information</legend>
+          <label for="meal-name">Meal name (required, up to 120 characters)</label>
+          <input id="meal-name" name="name" required maxlength="120" aria-describedby="meal-name-error">
+          <p id="meal-name-error" class="field-error"></p>
+          <label for="meal-description">Description (required, up to 1000 characters)</label>
+          <textarea id="meal-description" name="description" required maxlength="1000" rows="3" aria-describedby="meal-description-error"></textarea>
+          <p id="meal-description-error" class="field-error"></p>
+          <label for="meal-category">Category (required, up to 80 characters)</label>
+          <input id="meal-category" name="category" required maxlength="80" list="meal-category-options" aria-describedby="meal-category-error">
+          <datalist id="meal-category-options"></datalist>
+          <p id="meal-category-error" class="field-error"></p>
+          <label for="meal-image">Existing local image (required)</label>
+          <select id="meal-image" name="image_reference" required aria-describedby="meal-image-error">
+            <option value="assets/images/classic-burger.jpg">Classic Burger image</option>
+            <option value="assets/images/margherita-pizza.jpg">Margherita Pizza image</option>
+            <option value="assets/images/grilled-chicken.jpg">Grilled Chicken image</option>
+            <option value="assets/images/chicken-shawarma.jpg">Chicken Shawarma image</option>
+          </select>
+          <p id="meal-image-error" class="field-error"></p>
+          <label for="meal-price">Unit price in FCFA (required, whole number from 1 to 1000000)</label>
+          <input id="meal-price" name="price_fcfa" type="number" inputmode="numeric" min="1" max="1000000" step="1" required aria-describedby="meal-price-error">
+          <p id="meal-price-error" class="field-error"></p>
+          <label class="meal-availability-label" for="meal-available"><input id="meal-available" name="is_available" type="checkbox"> Available to customers</label>
+        </fieldset>
+        <div class="meal-admin-actions">
+          <button class="button" id="meal-save" type="submit">Save meal</button>
+          <button class="nav-link" id="meal-cancel" type="button">Cancel editing</button>
+        </div>
+      </form>
+      <section id="meal-delete-confirmation" class="meal-delete-confirmation" aria-labelledby="meal-delete-heading" tabindex="-1" hidden>
+        <h3 id="meal-delete-heading">Confirm permanent deletion</h3>
+        <p id="meal-delete-message"></p>
+        <p>This cannot be undone. Historical order items and their stored names, prices and totals remain unchanged. Mark unavailable instead if you may offer this meal again.</p>
+        <div class="meal-admin-actions">
+          <button class="button" id="meal-delete-confirm" type="button">Confirm permanent deletion</button>
+          <button class="nav-link" id="meal-delete-cancel" type="button">Cancel deletion</button>
+        </div>
+      </section>
+    </section>
+    <section id="order-management" class="content-card dashboard-section" aria-labelledby="order-management-heading" tabindex="-1">
+      <div class="dashboard-section-header">
+        <h2 id="order-management-heading">Order management</h2>
+        <button class="button" id="orders-refresh" type="button" disabled>Refresh orders</button>
+      </div>
+      <p>Review saved demo orders and their historical prices. Fictional delivery information is visible only in authorized order details.</p>
+      <p id="orders-status" role="status" aria-live="polite" aria-atomic="true">Waiting for administrator verification…</p>
+      <div id="orders-error" role="alert" tabindex="-1" hidden></div>
+      <p id="orders-empty" hidden>No orders on this page.</p>
+      <ul id="orders-list" class="dashboard-orders" aria-label="Saved orders"></ul>
+      <nav class="meal-admin-actions" aria-label="Order pages">
+        <button class="nav-link" id="orders-previous" type="button" disabled>Previous page</button>
+        <span id="orders-page">Page 1</span>
+        <button class="nav-link" id="orders-next" type="button" disabled>Next page</button>
+      </nav>
+      <section id="order-detail" aria-labelledby="order-detail-heading" tabindex="-1" hidden>
+        <h3 id="order-detail-heading">Order details</h3>
+        <button class="nav-link" id="order-close" type="button">Back to orders</button>
+        <button class="nav-link" id="order-reload" type="button">Reload order details</button>
+        <div id="order-detail-content"></div>
+        <p>Stored meal names, unit prices, quantities, delivery fee and totals are read-only. Simulated payment only: no real money was charged.</p>
+        <form id="order-status-form" action="/api/admin/orders" method="post" novalidate hidden>
+          <label for="order-next-status">Permitted next status</label>
+          <select id="order-next-status" required aria-describedby="order-status-help"></select>
+          <p id="order-status-help">Delivered and Cancelled are final. Saving Cancelled removes this order from simulated sales figures; it does not process a refund.</p>
+          <button class="button" id="order-status-save" type="submit">Save status</button>
+        </form>
+        <p id="order-final-status" hidden>This order has a final status. No further status changes are permitted.</p>
+      </section>
+    </section>
+    <section aria-labelledby="support-reviews-heading">
+      <h2 id="support-reviews-heading">Human review requests</h2>
+      <p>Latest 100 requests. No live support or response time is promised.</p>
+      <button id="support-reviews-refresh" type="button" disabled>Refresh review requests</button>
+      <p id="support-reviews-feedback" role="status"></p>
+      <ul id="support-reviews-list"></ul>
+    </section>
+    <p><a href="admin-login.html">Return to sign-in</a></p>
+    <noscript><p>Enable JavaScript to load the overview and use sign-out. Administrator access still expires automatically.</p></noscript>
+  </main>
+  <footer class="site-footer"><div class="container"><p>QuickBite — Good food. Delivered fast.</p></div></footer>
+</body>
+</html>

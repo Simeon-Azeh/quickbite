@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Food menu | QuickBite</title>
   <link rel="stylesheet" href="style.css">
+  <script src="cart.js" defer></script>
+  <script src="catalogue.js" defer></script>
   <script src="menu.js" defer></script>
+  <link rel="stylesheet" href="support-chat.css">
+  <script src="support-chat-page.js" defer></script>
 </head>
 <body class="menu-page">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -16,10 +20,9 @@
       <ul class="nav-list">
         <li><a class="nav-link" href="index.html">Home</a></li>
         <li><a class="nav-link" href="menu.html" aria-current="page">Food menu</a></li>
-        <li><a class="nav-link nav-link--cart" href="index.html#shopping-cart" aria-describedby="cart-placeholder">Cart (0)</a></li>
+        <li><a class="nav-link nav-link--cart" href="cart.html" data-cart-count>Cart</a></li>
       </ul>
     </nav>
-    <p class="placeholder-note" id="cart-placeholder">Cart (0) is a placeholder. The shopping cart is not functional yet.</p>
   </header>
 
   <main class="container" id="main-content" tabindex="-1">
@@ -44,6 +47,7 @@
         </div>
       </fieldset>
       <p id="menu-status" role="status" aria-atomic="true"></p>
+      <p id="cart-feedback" role="status" aria-atomic="true"></p>
       <button class="button" id="retry-menu" type="button" hidden>Retry loading meals</button>
       <noscript><p>Enable JavaScript to view the food menu.</p></noscript>
       <div class="meal-grid" id="meal-list"></div>
@@ -59,7 +63,7 @@
     <div class="container footer-layout">
       <p><a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a> — Good food. Delivered fast.</p>
       <nav aria-label="Footer navigation">
-        <a class="nav-link" href="index.html#administrator-sign-in">Administrator sign-in (planned)</a>
+        <a class="nav-link" href="admin-login.html">Administrator sign-in</a>
       </nav>
     </div>
   </footer>

@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QuickBite | Good food. Delivered fast.</title>
   <link rel="stylesheet" href="style.css">
+  <script src="cart.js" defer></script>
+  <link rel="stylesheet" href="support-chat.css">
+  <script src="support-chat-page.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -15,10 +18,9 @@
       <ul class="nav-list">
         <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
         <li><a class="nav-link" href="menu.html">Food menu</a></li>
-        <li><a class="nav-link nav-link--cart" href="#shopping-cart" aria-describedby="cart-placeholder">Cart (0)</a></li>
+        <li><a class="nav-link nav-link--cart" href="cart.html" data-cart-count>Cart</a></li>
       </ul>
     </nav>
-    <p class="placeholder-note" id="cart-placeholder">Cart (0) is a placeholder. The shopping cart is not functional yet.</p>
   </header>
 
   <main class="container" id="main-content" tabindex="-1">
@@ -35,23 +37,25 @@
 
     <section class="planned-features" aria-labelledby="planned-heading">
       <h2 id="planned-heading">Explore QuickBite</h2>
-      <p>Browse our fictional menu now. Shopping cart and administrator features are planned for later milestones.</p>
+      <p>Browse our fictional menu, manage your cart, and try a simulated demo checkout. Provisioned administrators can sign in; management features are planned for later milestones.</p>
 
       <div class="card-grid">
       <section class="content-card" id="food-menu" aria-labelledby="food-menu-heading" tabindex="-1">
         <h3 id="food-menu-heading">Food menu</h3>
-        <p>Browse available fictional meals, search by name, and filter by category. Prices are shown in FCFA. Ordering is not available yet.</p>
+        <p>Browse available fictional meals, search by name, and filter by category. Prices are shown in FCFA. Only simulated demo orders are supported.</p>
         <p><a href="menu.html">Explore the food menu</a></p>
       </section>
 
       <section class="content-card" id="shopping-cart" aria-labelledby="shopping-cart-heading" tabindex="-1">
-        <h3 id="shopping-cart-heading">Shopping cart — planned for milestone 3</h3>
-        <p>You will be able to add meals, change quantities, remove items, and review totals. The current Cart (0) link only leads to this notice.</p>
+        <h3 id="shopping-cart-heading">Shopping cart</h3>
+        <p>Add meals, change quantities, remove items, review totals, and try demo checkout with fictional delivery details.</p>
+        <p><a href="cart.html">View your cart</a></p>
       </section>
 
       <section class="content-card" id="administrator-sign-in" aria-labelledby="administrator-heading" tabindex="-1">
-        <h3 id="administrator-heading">Administrator sign-in — planned for milestone 5</h3>
-        <p>Authorized staff will be able to sign in securely to manage meals and orders. Sign-in is not available yet.</p>
+        <h3 id="administrator-heading">Administrator sign-in</h3>
+        <p>Provisioned staff can sign in securely. Meal and order management will follow in later tasks.</p>
+        <p><a href="admin-login.html">Administrator sign-in</a></p>
       </section>
       </div>
     </section>
@@ -61,7 +65,7 @@
     <div class="container footer-layout">
     <p><a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a> — Good food. Delivered fast.</p>
     <nav aria-label="Footer navigation">
-      <a class="nav-link" href="#administrator-sign-in">Administrator sign-in (planned)</a>
+      <a class="nav-link" href="admin-login.html">Administrator sign-in</a>
     </nav>
     </div>
   </footer>

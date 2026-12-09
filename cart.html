@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your cart | QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="cart.js" defer></script>
+  <script src="catalogue.js" defer></script>
+  <script src="cart-page.js" defer></script>
+  <link rel="stylesheet" href="support-chat.css">
+  <script src="support-chat-page.js" defer></script>
+</head>
+<body class="cart-page">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header container">
+    <a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li><a class="nav-link" href="menu.html">Food menu</a></li>
+        <li><a class="nav-link nav-link--cart" href="cart.html" aria-current="page" data-cart-count>Cart</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container" id="main-content" tabindex="-1">
+    <section class="cart-content" aria-labelledby="cart-heading">
+      <h1 id="cart-heading" tabindex="-1">Your cart</h1>
+      <p>Edit quantities from 1 to 99, remove a meal, and review current prices. Guest checkout saves a simulated database order using fictional delivery details; no real payment or delivery occurs.</p>
+      <p id="empty-checkout" class="empty-checkout-notice" role="status">Your cart must contain available meals before checkout. Please add a meal, then try again.</p>
+      <p id="cart-status" role="status" aria-atomic="true"></p>
+      <p id="cart-storage-notice" role="status" aria-atomic="true"></p>
+      <button class="button" id="retry-cart" type="button" hidden>Retry loading meals</button>
+      <noscript><p>Enable JavaScript to manage your cart.</p></noscript>
+      <div class="cart-items" id="cart-items"></div>
+      <section class="content-card cart-summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Order summary</h2>
+        <dl>
+          <div><dt>Subtotal</dt><dd id="cart-subtotal">Not available</dd></div>
+          <div><dt>Delivery fee (fixed)</dt><dd>0 FCFA</dd></div>
+          <div class="cart-summary__total"><dt>Final total</dt><dd id="cart-total">Not available</dd></div>
+        </dl>
+        <p id="cart-readiness" role="status" aria-atomic="true">Totals and checkout eligibility are available after the current meal catalogue loads.</p>
+        <a class="button" id="proceed-checkout" href="checkout.html" hidden>Proceed to checkout</a>
+      </section>
+      <p><a class="button" href="menu.html">Keep browsing</a></p>
+    </section>
+    <aside class="demo-notice" aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Educational project</h2>
+      <p>Demo only: no real payments or deliveries.</p>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-layout">
+      <p><a class="brand" href="index.html">QuickBite</a> — Good food. Delivered fast.</p>
+      <nav aria-label="Footer navigation">
+        <a class="nav-link" href="admin-login.html">Administrator sign-in</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

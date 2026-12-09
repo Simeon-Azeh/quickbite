@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guest checkout | QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="cart.js" defer></script>
+  <script src="catalogue.js" defer></script>
+  <script src="order-api.js" defer></script>
+  <script src="mock-order.js" defer></script>
+  <script src="checkout.js" defer></script>
+  <link rel="stylesheet" href="support-chat.css">
+  <script src="support-chat-page.js" defer></script>
+</head>
+<body class="checkout-page">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header container">
+    <a class="brand" href="index.html" aria-label="QuickBite homepage">QuickBite</a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li><a class="nav-link" href="menu.html">Food menu</a></li>
+        <li><a class="nav-link nav-link--cart" href="cart.html" data-cart-count>Cart</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container" id="main-content" tabindex="-1">
+    <h1>Guest checkout</h1>
+    <p id="fictional-details-note">Enter fictional information only. In database mode, your delivery details are submitted to our backend and stored in Supabase PostgreSQL with the simulated order. They are not saved in browser storage or URLs. The database validates prices and totals; no real payment or delivery occurs.</p>
+    <aside class="demo-notice" aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Educational project</h2>
+      <p>Demo only: no real payments or deliveries.</p>
+    </aside>
+    <p id="checkout-status" role="status" aria-atomic="true"></p>
+    <div class="content-card checkout-mode">
+      <label for="checkout-mode">Checkout mode</label>
+      <select id="checkout-mode" aria-describedby="mode-description">
+        <option value="persistent">Database mode — saves a simulated order</option>
+        <option value="mock">Learning mode — in-memory mock only</option>
+      </select>
+      <p id="mode-description">Database mode is the default. Learning mode must be selected explicitly; it never runs as a fallback.</p>
+    </div>
+    <button class="button" id="retry-checkout" type="button" hidden>Retry loading meals</button>
+    <section class="content-card checkout-recovery" id="order-recovery" aria-labelledby="recovery-heading" hidden>
+      <h2 id="recovery-heading">Previous checkout</h2>
+      <p id="recovery-status" role="status" aria-atomic="true"></p>
+      <button class="button" id="recover-confirmation" type="button">Recover protected confirmation</button>
+      <button class="button" id="retry-order" type="button" hidden>Retry the same submission</button>
+      <p>Recovery never creates an order. After refresh, an uncertain submission can only be recovered; delivery details and the original payload are not restored from browser storage.</p>
+    </section>
+    <noscript><p>Enable JavaScript to simulate a demo order.</p></noscript>
+    <div class="checkout-layout" id="checkout-review">
+      <form id="delivery-form" novalidate aria-describedby="fictional-details-note">
+        <section class="checkout-errors" id="error-summary" role="alert" aria-labelledby="error-summary-heading" hidden>
+          <h2 id="error-summary-heading">Please correct your delivery details</h2>
+          <ul id="error-list"></ul>
+        </section>
+        <fieldset class="content-card" id="delivery-fields" disabled>
+          <legend>Fictional delivery details</legend>
+          <p>Fields marked required must be completed.</p>
+          <label for="recipient-name">Recipient name (required)</label>
+          <input id="recipient-name" type="text" required minlength="2" maxlength="80" autocomplete="off" aria-describedby="recipient-name-error">
+          <p class="field-error" id="recipient-name-error"></p>
+          <label for="recipient-phone">Phone number (required)</label>
+          <p id="phone-hint">Use 7–15 digits. A leading +, spaces, parentheses, hyphens, and dots are allowed.</p>
+          <input id="recipient-phone" type="tel" required autocomplete="off" aria-describedby="phone-hint recipient-phone-error">
+          <p class="field-error" id="recipient-phone-error"></p>
+          <label for="delivery-address">Delivery address (required)</label>
+          <textarea id="delivery-address" required minlength="10" maxlength="250" rows="3" autocomplete="off" aria-describedby="delivery-address-error"></textarea>
+          <p class="field-error" id="delivery-address-error"></p>
+          <label for="delivery-instructions">Delivery instructions (optional)</label>
+          <textarea id="delivery-instructions" maxlength="300" rows="3" autocomplete="off" aria-describedby="instructions-hint delivery-instructions-error"></textarea>
+          <p id="instructions-hint">Maximum 300 characters.</p>
+          <p class="field-error" id="delivery-instructions-error"></p>
+          <label for="demo-outcome">Demonstration outcome</label>
+          <select id="demo-outcome">
+            <option value="success">Simulate success</option>
+            <option value="failure">Simulate failure</option>
+          </select>
+          <button class="button" id="place-demo-order" type="submit">Place demo order</button>
+        </fieldset>
+      </form>
+      <section class="content-card checkout-summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Order summary</h2>
+        <ul id="checkout-items"></ul>
+        <dl>
+          <div><dt>Subtotal</dt><dd id="checkout-subtotal">Not available</dd></div>
+          <div><dt>Delivery fee (fixed)</dt><dd>0 FCFA</dd></div>
+          <div><dt>Final total</dt><dd id="checkout-total">Not available</dd></div>
+        </dl>
+        <p><a id="edit-cart" href="cart.html">Edit cart</a></p>
+      </section>
+    </div>
+    <section class="content-card demo-confirmation" id="demo-confirmation" aria-labelledby="confirmation-heading" hidden>
+      <h2 id="confirmation-heading" tabindex="-1">Your simulated order is confirmed</h2>
+      <p id="confirmation-notice">Database orders are stored with fictional delivery details. Protected confirmation access lasts only within your current guest session, up to 24 hours. Refresh never submits an order automatically.</p>
+      <div id="confirmation-details"></div>
+      <p id="cart-clear-status" role="status" aria-atomic="true"></p>
+      <button class="button" id="clear-recovered-cart" type="button" hidden>Clear cart only if it still matches this order</button>
+      <p><a class="button" href="menu.html">Back to food menu</a> <a class="nav-link" href="index.html">Home</a></p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-layout">
+      <p><a class="brand" href="index.html">QuickBite</a> — Good food. Delivered fast.</p>
+      <nav aria-label="Footer navigation">
+        <a class="nav-link" href="admin-login.html">Administrator sign-in</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -51,6 +51,16 @@ function renderMeals(dataset) {
     price.textContent = `${meal.price_fcfa} FCFA`;
 
     content.append(name, category, description, price);
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "button";
+    addButton.textContent = "Add to Cart";
+    addButton.setAttribute("aria-label", `Add ${meal.name} to cart`);
+    addButton.addEventListener("click", function () {
+      const result = QuickBiteCart.add(meal.id, meals);
+      document.getElementById("cart-feedback").textContent = result.message;
+    });
+    content.append(addButton);
     card.append(image, content);
     cards.append(card);
   }
@@ -114,22 +124,7 @@ clearFiltersButton.addEventListener("click", function () {
 
 // Reject malformed records before any cards or categories are rendered.
 function validateMeals(dataset) {
-  if (!Array.isArray(dataset)) {
-    throw new Error("Expected a meal array.");
-  }
-
-  const ids = new Set();
-  for (const meal of dataset) {
-    const textFields = ["id", "name", "description", "category", "image_reference"];
-    if (!meal || typeof meal !== "object" ||
-        !textFields.every(field => typeof meal[field] === "string" && meal[field].trim()) ||
-        !Number.isSafeInteger(meal.price_fcfa) || meal.price_fcfa <= 0 ||
-        typeof meal.is_available !== "boolean" || ids.has(meal.id) ||
-        !/^assets\/images\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(meal.image_reference)) {
-      throw new Error("Invalid meal record or duplicate identifier.");
-    }
-    ids.add(meal.id);
-  }
+  QuickBiteCart.validateCatalogue(dataset);
 }
 
 retryButton.addEventListener("click", loadMeals);
@@ -149,12 +144,7 @@ async function loadMeals() {
   menuStatus.textContent = "Loading meals. Please wait.";
 
   try {
-    const response = await fetch("data/meals.json");
-    if (!response.ok) {
-      throw new Error("Meal request failed.");
-    }
-
-    const dataset = await response.json();
+    const dataset = await QuickBiteCatalogue.loadMeals();
     validateMeals(dataset);
 
     meals = dataset;

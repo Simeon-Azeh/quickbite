@@ -1,6 +1,6 @@
 # QuickBite Development Roadmap
 
-Planning only. No application implementation, dependency installation, database creation, or deployment is performed by this document.
+Development plan and progress tracker. Last updated: 7 December 2026. This update changes documentation only; it does not execute SQL, deploy the application, or commit changes.
 
 ## Sources and tracking conventions
 
@@ -13,8 +13,11 @@ Reviewed references:
 - **Wireframes:** [WIREFRAMES.md](WIREFRAMES.md)
 - **Database:** [DATABASE_PLAN.md](DATABASE_PLAN.md)
 - **Notification reference:** [order-notifications.json](../automations/order-notifications.json)
+- **Finalized M04 decisions:** [M04_IMPLEMENTATION_PLAN.md](M04_IMPLEMENTATION_PLAN.md)
+- **Backend setup:** [M04_BACKEND_SETUP.md](M04_BACKEND_SETUP.md)
+- **Persistent checkout verification:** [M04_PERSISTENT_CHECKOUT.md](M04_PERSISTENT_CHECKOUT.md)
 
-All milestones and implementation tasks start **Not started**. Existing exercises and workflow exports are references, not evidence that the planned product meets its acceptance criteria. `[ ]` means pending; `[x]` records completed implementation with review evidence. Outstanding browser acceptance checks are recorded separately and are not implied to have passed. IDs are stable; each task row is a separate, independently reviewable unit of work. The final landing-page brief expands M01 rather than adding another milestone.
+Milestones and implementation tasks originally started **Not started**; current statuses below record the work covered so far. Existing exercises and workflow exports are references, not evidence that the planned product meets its acceptance criteria. `[ ]` means pending; `[x]` records completed implementation with review evidence. Outstanding browser and live-database acceptance checks are recorded separately and are not implied to have passed. IDs are stable; each task row is a separate, independently reviewable unit of work. The final landing-page brief expands M01 rather than adding another milestone.
 
 For every task, the milestone prerequisites and relevant documents apply. Complete task rows in order unless an explicit dependency says otherwise. Each row states its implementation scope/deliverable, acceptance criterion, and suggested verification. Keep changes limited to that task and report files changed, checks performed, checks omitted, and remaining risks. Do not bundle the whole milestone into one Codex request.
 
@@ -71,57 +74,74 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 ## Progress recorded - 7 December 2026
 
-- [x] Homepage: entry-point inspection, semantic HTML, branded responsive styling, and visual refinements completed (M01-T01 through M01-T03). Root files: `index.html` and `style.css`. User browser feedback informed button/card refinements.
-- [x] Menu rendering: four available fictional meals, stable IDs, existing images, integer FCFA prices, and standardized Chicken Shawarma spelling implemented in `menu.html`, `menu.js`, and `data/meals.json` (M02-T01).
-- [x] Search/filtering: trimmed case-insensitive name search, available-data categories, combined filtering, reset, result counts, and accessible no-match feedback implemented (M02-T02).
-- [x] States/navigation: loading, validation/error handling, guarded Retry, empty catalogue, no-match distinction, responsive refinements, and homepage-to-menu navigation implemented (M02-T03). Cart and administrator notices remain placeholders.
+- [x] **M01:** Homepage structure, branded responsive styling, accessibility patterns, navigation, and subsequent visual refinements implemented. User browser feedback informed button/card styling.
+- [x] **M02:** Four available fictional meals with stable IDs/local images, dynamic rendering, combined name/category filtering, reset/counts, loading/error/Retry/empty states, and homepage integration implemented. The current catalogue comes through the shared backend adapter; JSON remains an educational fixture.
+- [x] **M03-T01 + authorized OPT-02:** Reusable cart management, Add to Cart, quantities 1-99, explicit removal, and cross-page/refresh persistence implemented. `quickbite_cart` stores only meal IDs/quantities; corrupt data and storage failures are handled.
+- [x] **M03-T02:** Current unit prices, line totals, subtotal, fixed 0 FCFA delivery, final total, and synchronized quantity-based navigation counts implemented. Invalid/missing/unavailable items block payable totals and checkout eligibility.
+- [x] **M03-T03:** Guest delivery fields, existing validation limits, custom inline/error-summary feedback, first-invalid-field focus, Edit cart, and gated checkout navigation implemented.
+- [x] **M03-T04:** Explicit mock success/failure adapter, in-memory snapshots/confirmation, submission guards, price review, and safe cart clearing implemented. Mock mode remains selectable for learning and is never an automatic fallback.
+- [x] **M04-T01:** Architecture finalized: Node 24/Express, same-origin localhost:8000, restricted file serving, server-managed guest sessions/CSRF, fixed 24-hour authorization window, text meal keys, UUID orders/items, reserved profiles, and no customer table.
+- [x] **M04-T02/T03:** Schema/seed/security scripts prepared; the user reported creating the Supabase schema, seed, and security configuration. Corrected the managed-role ADMIN-option grant error in `02_security.sql`. Administrator provisioning/login/dashboard remain deferred to M05.
+- [x] **M04-T04:** Atomic PostgreSQL checkout and protected confirmation RPCs, canonical payload hashing, session-bound idempotent retries, row locking, trusted calculations, restricted execution, Express API/session/CSRF infrastructure, and catalogue connectivity implemented in source.
+- [x] **M04-T05:** Persistent order adapter is now default; confirmation uses database-returned snapshots/amounts. Added protected read-only attempt recovery, refresh-safe metadata, receipt acknowledgment, explicit learning mode, accurate storage-clear warnings, and revised privacy notices. No delivery details or confirmations are written to browser storage or URLs.
 
-**Checks performed:** HTML/link/ARIA/heading checks; JavaScript syntax; simulated DOM/fetch tests for cards, availability, filters/reset, source preservation, HTTP/network/JSON/schema errors, loading, empty/no-match states, Retry recovery/concurrency, busy flags, and focus recovery. Local Python HTTP checks covered pages/data/scripts/styles/images. Selected homepage colour contrast ratios were calculated during initial styling.
+**Evidence and artifacts:** Application files include `cart.js`, `cart-page.js`, `cart.html`, `checkout.js`, `checkout.html`, `mock-order.js`, `catalogue.js`, `order-api.js`, `server.js`, and `server-utils.js`, alongside the shared homepage/styles. SQL files are under `supabase/`; setup and manual verification are documented in the M04 documents linked above. Existing educational exercises remain untouched.
 
-**Still pending:** Browser checks at 320/768/1280 CSS pixels and 200% text zoom; visual layout/image cropping; manual keyboard/skip-link/focus testing; actual screen-reader announcements; browser console/network review; final rendered contrast/font-fallback checks. M01/M02 implementation is complete, but full browser acceptance has not been established. User visual feedback and automated checks do not replace these remaining checks.
+**Checks actually performed:** Latest `npm test`: **23 passed, 0 failed, 0 skipped**. Tests include real local Express HTTP requests with mocked Supabase responses plus simulated frontend DOM/storage/fetch tests. Coverage includes field/quantity validation, forged totals, canonical hashes, filters/cart regression, persistent-success UI, changed-price review, failure preservation, duplicate/lost-response retries, authorized recovery, guest A/B isolation, no-store responses, and storage-clearing outcomes. JavaScript syntax checks and static HTML/link/ARIA/CSS/SQL-structure checks passed. Earlier local HTTP asset checks and selected homepage contrast calculations also passed. These tests do not establish live PostgreSQL behavior.
 
-**Next:** M03, shopping cart and mock checkout. All M03 and later implementation tasks remain Not started. No working cart, checkout, authentication, database, external integration, or automation has been added to the application. Existing educational exercises remain unchanged. This progress update does not commit changes.
+**Live execution evidence:** The user reported successful schema/seed/security setup (01 and corrected 02). Agent work has not executed Supabase SQL or contacted the live project. Execution of **03_checkout.sql** and **05_confirmation_recovery.sql**, and results from the updated rollback-only **04_verify_checkout.sql**, have not been independently verified.
+
+**Before advancing to M05:**
+
+- [ ] Confirm 03 has succeeded, then execute 05 once if not already applied; do not rerun successful one-time 01/02/03 migrations.
+- [ ] Run updated 04 verification after 03 and 05 in development; verify atomic rollback, prices, hashes, expiry, and permissions. Run ROLLBACK separately if an assertion interrupts its test transaction.
+- [ ] Verify live persistent success/failure, one-order retries after lost responses, protected recovery and guest isolation against the actual Supabase project.
+- [ ] Perform two-session SQL concurrency/locking checks; single-session or mocked tests do not prove contention behavior.
+- [ ] Complete browser checks at 320/768/1280 CSS pixels and 200% text zoom; keyboard/skip-link/focus, screen-reader announcements, final contrast/font fallback, and Console/Network checks.
+- [ ] Review local-development limits: server restart loses session authorization; production needs HTTPS and durable shared session/attempt storage. Keep secrets excluded and server-side.
+
+**Next:** Finish M04 acceptance verification above, then begin **M05-T01**, including controlled administrator provisioning and secure Supabase Auth access. M05 and all later milestones remain Not started. The complete MVP/release gates have not yet passed. This roadmap update makes no commit.
 
 ## M03 — Implement cart and checkout with local/mock data
 
-**Status:** Not started. **Priority:** MVP prototype, F03–F07.
+**Status:** Implementation complete; browser acceptance checks pending. **Priority:** MVP prototype, F03–F07.
 
 **Objective:** Demonstrate the entire guest ordering journey before introducing persistence.
 
-**Prerequisites/dependencies:** M02. Confirm proposed fee and input rules for the prototype. Use a session-scoped in-memory mock store initially; cross-refresh recovery is optional later scope.
+**Prerequisites/dependencies:** M02. User approved fixed 0 FCFA delivery, quantities 1-99, existing delivery validation, and F13/OPT-02 localStorage cart persistence. Only IDs/quantities are persisted; mock delivery/confirmation data remains in memory. Database persistence is introduced separately in M04.
 
-**Implementation requirements:** One line per meal, positive whole quantities, integer money, visible totals, fictional delivery fields, simulation success/failure, and duplicate-click prevention. Mock confirmations must explicitly say they are not durable orders. Never persist delivery data in browser storage.
+**Implementation requirements:** One line per meal, positive whole quantities 1-99, integer FCFA, fixed zero delivery fee, visible totals, fictional delivery fields, simulation success/failure, and duplicate-click prevention. Mock confirmations must explicitly say they are not durable orders. Never persist delivery data in browser storage.
 
 **Expected deliverables:** Cart, checkout, mock order adapter, and confirmation screen; working navigation and feedback.
 
 | Track / task | Small implementation task and deliverable | Acceptance criterion | Suggested tests |
 | --- | --- | --- | --- |
-| [ ] M03-T01 | Implement cart state, Add controls, quantity editing, and Remove. | Re-add increases existing quantity; invalid quantity is rejected; removing last item yields empty cart. | Re-add burger; test blank/0/-1/1.5/text; remove all items. |
-| [ ] M03-T02 | Calculate and display line totals, subtotal, fee, final total, and cart count. | Two 2500 FCFA burgers yield 5000 subtotal and 5000 final total with proposed zero fee. | Single/multiple meals, edits, removals, and integer arithmetic. |
-| [ ] M03-T03 | Build guest delivery form with inline errors, error summary, and Edit cart. | Invalid details block submission; empty-cart checkout redirects with explanation; valid entries survive correction. | Missing and boundary-length fields, formatted phones, keyboard/error focus. |
-| [ ] M03-T04 | Add mock success/failure submission and full confirmation. | One result per attempt; failure retains cart; reference/items/totals/delivery/Pending/simulation label appear on success. | Success, simulated failure, repeated click, unavailable item, changed mock price/review. |
+| [x] M03-T01 | Implement cart state, Add controls, quantity editing, and Remove. | Re-add increases existing quantity; invalid quantity is rejected; removing last item yields empty cart. | Re-add burger; test blank/0/-1/1.5/text; remove all items. |
+| [x] M03-T02 | Calculate and display line totals, subtotal, fee, final total, and cart count. | Two 2500 FCFA burgers yield 5000 subtotal and 5000 final total with approved fixed zero fee. | Single/multiple meals, edits, removals, and integer arithmetic. |
+| [x] M03-T03 | Build guest delivery form with inline errors, error summary, and Edit cart. | Invalid details block submission; empty-cart checkout redirects with explanation; valid entries survive correction. | Missing and boundary-length fields, formatted phones, keyboard/error focus. |
+| [x] M03-T04 | Add mock success/failure submission and full confirmation. | One result per attempt; failure retains cart; reference/items/totals/delivery/Pending/simulation label appear on success. | Success, simulated failure, repeated click, unavailable item, changed mock price/review. |
 
 **Relevant documents:** PRD F03–F07, A03–A08/A14; Journeys customer flow; Wireframes screens 3–5; Database calculation rules. **Milestone acceptance:** Prototype gate passes; no claim of server-authoritative totals, durable storage, or secure mock administration.
 
 ## M04 — Introduce the database and persistent orders
 
-**Status:** Not started. **Priority:** MVP foundation for persistence and security.
+**Status:** Implementation and local automated checks complete; live SQL, Supabase integration, concurrency, and browser acceptance verification pending. **Priority:** MVP foundation for persistence and security.
 
 **Objective:** Replace mock storage with trusted order creation and protected guest confirmation.
 
-**Prerequisites/dependencies:** M03; resolve database decisions listed below, particularly trusted server hosting, session/retry recovery, role provisioning, limits, and retention. Database creation occurs only in this later implementation milestone, not during roadmap creation.
+**Prerequisites/dependencies:** M03 and finalized decisions in M04_IMPLEMENTATION_PLAN.md. Use the local Express backend, server-managed guest sessions, and Supabase PostgreSQL. Administrator provisioning is deferred to M05; live database setup and acceptance verification are distinct from source implementation.
 
-**Implementation requirements:** Four planned tables, Supabase Auth prerequisite setup, RLS/grants, immutable snapshots, integer FCFA, trusted calculations, transactional writes, and guest isolation. Keep credentials server-side. Read current prices/availability and require review if changed.
+**Implementation requirements:** Four tables (text meal IDs; UUID orders/items; profiles reserved for future Auth identities), restrictive RLS/grants, historical snapshots, integer FCFA, trusted calculations, transactional writes, and guest isolation. No administrator accounts or active Auth login are introduced in M04. Keep credentials server-side. Read current prices/availability and require review if changed.
 
 **Expected deliverables:** Reviewed schema/migrations when authorized for implementation, fictional seed records, access policies, trusted order/confirmation operations, and persistent client adapter.
 
 | Track / task | Small implementation task and deliverable | Acceptance criterion | Suggested tests |
 | --- | --- | --- | --- |
-| [ ] M04-T01 | Finalize server/session contract, field rules, and schema change plan. | Guest authorization, retry identity, expiry, fee/limits, and environment choices are explicit before database work. | Walk through lost response, second guest, and price-change scenarios. |
-| [ ] M04-T02 | Create meals/orders/order_items/profiles structure and fictional seed data in a development environment. | Keys, constraints, snapshots, nullable deleted-meal link, and amount limits match the reviewed plan. | Invalid inserts, FK behavior, snapshot retention after rename/reprice/delete. |
-| [ ] M04-T03 | Establish restrictive grants/RLS and trusted administrator provisioning. | Public reads available meals only; orders/items/profiles are not broadly exposed; no profile self-promotion. | Direct guest/non-admin requests and role-edit attempts; inspect credential exposure. |
-| [ ] M04-T04 | Implement atomic trusted checkout with authoritative totals and idempotent retries. | Same authorized attempt creates one complete order; failure creates no partial accepted order; changed payload is rejected. | Forged totals, overflow, concurrent duplicate attempts, interrupted response, concurrent price/availability edits. |
-| [ ] M04-T05 | Implement scoped guest confirmation and connect the persistent adapter. | Confirmation appears only after commit; unrelated/expired guest access is denied; no delivery data in local storage/logs. | Guest A/B, guessed references, expired secret, reload/retry under defined session behavior. |
+| [x] M04-T01 | Finalize server/session contract, field rules, and schema change plan. | Guest authorization, retry identity, expiry, fee/limits, and environment choices are explicit before database work. | Walk through lost response, second guest, and price-change scenarios. |
+| [x] M04-T02 | Create meals/orders/order_items/profiles structure and fictional seed data in a development environment. | Keys, constraints, snapshots, nullable deleted-meal link, and amount limits match the reviewed plan. | Invalid inserts, FK behavior, snapshot retention after rename/reprice/delete. |
+| [x] M04-T03 | Establish restrictive grants/RLS and backend role/function prerequisites; reserve administrator provisioning for M05. | Public reads available meals only; orders/items/profiles are not broadly exposed; no profile self-promotion. | Direct guest/non-admin requests and role-edit attempts; inspect credential exposure. |
+| [x] M04-T04 | Implement atomic trusted checkout with authoritative totals and idempotent retries. | Same authorized attempt creates one complete order; failure creates no partial accepted order; changed payload is rejected. | Forged totals, overflow, concurrent duplicate attempts, interrupted response, concurrent price/availability edits. |
+| [x] M04-T05 | Implement scoped guest confirmation and connect the persistent adapter. | Confirmation appears only after commit; unrelated/expired guest access is denied; no delivery data in local storage/logs. | Guest A/B, guessed references, expired secret, reload/retry under defined session behavior. |
 
 **Relevant documents:** Database sections 2–11; PRD F05–F08, A06–A10/A13–A14; Journeys checkout recovery; Wireframes confirmation/access states. **Milestone acceptance:** Persistent customer flow and direct-access privacy tests pass before administration UI work begins.
 
@@ -131,7 +151,7 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 **Objective:** Enable authorized staff to manage meals and orders and review simulated sales.
 
-**Prerequisites/dependencies:** M04 including provisioned Auth administrator and tested policies. No hardcoded login or browser-only role gate.
+**Prerequisites/dependencies:** M04 live persistence/privacy acceptance and tested policies. Provision the initial Auth administrator through a controlled process in M05-T01 before enabling dashboard access. No hardcoded login or browser-only role gate.
 
 **Implementation requirements:** Secure login/logout, session expiry handling, Orders/Menu/Sales sections, valid status transitions, preserved snapshots, confirmed deletion, and mobile access. Check permissions at the trusted boundary for every protected operation.
 
@@ -139,7 +159,7 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 | Track / task | Small implementation task and deliverable | Acceptance criterion | Suggested tests |
 | --- | --- | --- | --- |
-| [ ] M05-T01 | Implement Auth sign-in/out and verified-role dashboard entry. | Non-admin/signed-out access is denied through UI and direct requests; sign-out removes access. | Invalid credentials, non-admin account, session expiry/revocation, protected bookmark. |
+| [ ] M05-T01 | Provision initial administrators securely, add reviewed admin-only access policies, and implement Auth sign-in/out with verified-role dashboard entry. | Non-admin/signed-out access is denied through UI and direct requests; sign-out removes access. | Invalid credentials, non-admin account, session expiry/revocation, protected bookmark. |
 | [ ] M05-T02 | Build order list/detail and permitted status updates. | Only proposed allowed transitions persist; stale writes fail clearly; historical prices cannot be edited. | Valid transitions, final statuses, concurrent updates, load/save failure. |
 | [ ] M05-T03 | Build meal add/edit/availability/deletion editor. | Required fields and whole positive prices validated; deletion requires confirmation and preserves snapshots. | Invalid prices/fields, Cancel delete, unavailable cart item, persistence after reload. |
 | [ ] M05-T04 | Add all-time basic simulated sales and accessible mobile dashboard states. | Two orders 5000/4000 show 2 and 9000 FCFA; cancellation of latter shows 1 and 5000; empty states differ from errors. | Sales fixture, unauthorized aggregate reads, keyboard, mobile cards, zero data. |
@@ -313,7 +333,7 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 All entries start **Not started**. Schedule individually after M05; they are not prerequisites for automation/AI lessons.
 
 - [ ] OPT-01 — F12 order status/date filters and sales date range. Depends on M05; deliver filter controls and consistent query boundaries; verify empty results, timezone boundaries, and authorization. References: PRD F12, dashboard journeys/wireframes.
-- [ ] OPT-02 — F13 same-browser cart recovery. Depends on M03, then verify against M04; store meal IDs/quantities only; validate on restore and recheck current prices/availability. Test corrupted/old storage and ensure delivery fields are absent. References: PRD F13, Database later scope.
+- [x] OPT-02 — F13 same-browser cart recovery. Explicitly authorized and implemented with M03-T01 using `quickbite_cart`. Store IDs/quantities only; restore validation, storage failures, and current catalogue rechecks are covered locally. Live-browser persistence verification remains pending. References: PRD F13, Database later scope.
 - [ ] OPT-03 — F14 optional customer registration/sign-in/out. Depends on M04 and a reviewed role/account design; never assign admin automatically or require accounts for checkout. Test ordinary-account isolation and guest continuity. Account history needs its own later scope decision. References: Brief database phase, PRD F14, Database profiles assumptions.
 
 ## Inconsistencies, assumptions, and decisions to resolve
@@ -324,8 +344,8 @@ All entries start **Not started**. Schedule individually after M05; they are not
 | API lesson is after persistence, which already needs API calls. | M04–M05 introduce only necessary data/auth calls; M06 teaches contracts and broader integration. Do not defer server validation until M06. |
 | Brief introduces customer authentication in its database phase; PRD ranks it Should Have. | Follow the later PRD's guest MVP interpretation; OPT-03 keeps account work visible. Confirm scheduling if the course expects it during M04. Administrator Auth remains mandatory. |
 | Landing wireframe links to Menu, Cart, and admin screens before those screens exist. | M01 uses labeled in-page “planned” destinations where needed; M02/M03/M05 replace them. No broken/fake successful actions and no extra page implementation in M01. |
-| Database plan proposes stricter choices than the PRD specifies. | Default-unavailable meals, token/retry hashes, expiry, and provisioning need review in M04-T01. Confirm session-to-order mapping and recovery of committed orders after lost responses; a hash field alone does not solve session authorization. |
-| Fees, statuses, phone locale, and numeric limits are proposals. | Confirm prototype defaults before M03; finalize trusted rules and overflow limits before M04. Proposed fee is 0 FCFA; no taxes/discounts. |
+| Database plan proposals were resolved during M04. | Use text meal IDs, both guest-session and confirmation hashes, fixed-window session-bound authorization, and protected attempt recovery. Profiles are reserved; administrator provisioning moves to M05. Runtime database/privacy checks remain pending. |
+| Business rules clarified in implementation. | Fixed 0 FCFA delivery, quantities 1-99, Pending initial status, existing delivery validation, and bounded request/monetary limits are implemented. No taxes/discounts. Confirm live constraints and operational limits through M04 verification. |
 | Image hosting, allowed references, categories, hosting, retention, and admin operator remain open. | Resolve only when needed: assets/categories in M02; data/session/provisioning in M04; deployment/restore details by M12. Never invent credentials. |
 | Notification fixture uses `order_status: confirmed`; application starts at Pending. | Treat “accepted order” as an event, distinct from fulfillment status. Map it explicitly in M07; do not add an unsupported `confirmed` database status. |
 | Notification fixture includes `customer_email`; checkout/schema have no email. | Use a controlled test sink or configured test recipient. Adding customer email/contact consent requires a separate requirements decision; do not silently collect it. |
