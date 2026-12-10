@@ -28,10 +28,17 @@ export function readChatConfig(env) {
 export const REVIEW_CATEGORIES = ["late_order", "incorrect_order", "food_quality", "other"];
 export const sensitiveMessage = text => /[^\s@]+@[^\s@]+\.[^\s@]+|(?:\d[\s().+-]*){7,}|\b(?:password|passwd|secret|api[ _-]?key|token|authorization|bearer|cvv|cvc|pin|address)\b|\b(?:sb_secret_|sk-|eyJ)[\w.-]+|\b[0-9a-f]{32,}\b/i.test(text);
 
-export function installWebsiteSupport(app, config, { requireSession, requireCsrf, supabase, sessionHash, sha256, exactKeys, fetchImpl, timeoutMs = CHAT_TIMEOUT_MS }) {
+export function hostedMenuPrompt(message) {
+  if (/\b(ingredient|allerg|vegetarian)\b/i.test(message)) return "Explain where to check verified meal ingredients and dietary information. Do not invent allergen claims.";
+  if (/\b(price|cost|fcfa)\b/i.test(message)) return "List current public QuickBite menu prices in FCFA using the live catalogue tool.";
+  return "Describe the currently available QuickBite meals using the live public catalogue tool. Do not invent facts.";
+}
+
+export function installWebsiteSupport(app, config, { requireSession, requireCsrf, supabase, sessionHash, sha256, exactKeys, fetchImpl, timeoutMs = CHAT_TIMEOUT_MS, runtime }) {
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > CHAT_TIMEOUT_MS) throw new Error("Invalid chat timeout.");
   const rates = new Map();
   function limit(req, res, next) {
+    if (runtime) return next();
     const now = Date.now();
     for (const [key, rate] of rates) if (rate.until <= now) rates.delete(key);
     const keys = [`ip:${req.ip}`, `session:${req.sessionID}`];
@@ -70,11 +77,16 @@ export function installWebsiteSupport(app, config, { requireSession, requireCsrf
     if (/\b(order|refund|cancel|complaint|human|payment|delivery status)\b/i.test(message)) return res.json({ ok: true, source: "local", message: "Use Check my order for verified status or Request human review for a complaint. I cannot change orders, cancel orders, process refunds or arrange live support." });
     if (!/\b(menu|meal|food|burger|pizza|chicken|shawarma|price|cost|vegetarian|ingredient|available|availability|eat|dish)\b/i.test(message)) return res.json({ ok: true, source: "local", message: "I can help with menu questions. Use the menu page for current prices and availability; I cannot verify information outside QuickBite's menu." });
     if (!config.supportChat?.enabled) return res.status(503).json({ code: "CHAT_DISABLED", error: chatErrors.CHAT_DISABLED });
+    if (runtime) {
+      try {
+        if (!await runtime.reserveAI()) return res.status(429).json({ error: "The assistant's demonstration budget is exhausted. Please use the menu." });
+      } catch { return res.status(503).json({ error: "AI budget checks are unavailable. Please use the menu." }); }
+    }
     const signal = AbortSignal.timeout(timeoutMs);
     try {
       const response = await fetchImpl(config.supportChat.url, { method: "POST", redirect: "error",
         headers: { "Content-Type": "application/json", "X-QuickBite-Chat-Secret": config.supportChat.secret },
-        body: JSON.stringify({ message }), signal });
+        body: JSON.stringify({ message: config.hosted ? hostedMenuPrompt(message) : message }), signal });
       if (!response.ok) throw chatFailure([401, 403].includes(response.status) ? "CHAT_AUTH_FAILED" : "CHAT_UPSTREAM_FAILED");
       if (!response.headers.get("content-type")?.includes("application/json")) throw chatFailure("CHAT_INVALID_RESPONSE");
       // Bound bytes while streaming, before parsing untrusted upstream JSON.

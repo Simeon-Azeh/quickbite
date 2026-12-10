@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.git/
+.agents/
+.codex/
+.aws/
+tests/
+docs/
+supabase/
+automations/
+programming-basics/
+node_modules/
+npm-debug.log*

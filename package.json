@@ -6,7 +6,7 @@
   "engines": { "node": ">=24 <25" },
   "scripts": {
     "start": "node --env-file=.env server.js",
-    "check": "node --check server.js && node --check server-utils.js && node --check catalogue.js && node --check order-api.js && node --check checkout.js && node --check admin-auth.js && node --check admin.js && node --check admin-dashboard.js && node --check admin-meals.js && node --check admin-meals-page.js && node --check admin-orders.js && node --check admin-orders-page.js && node --check order-webhook.js && node --check support-agent.js && node --check support-chat.js && node --check support-chat-page.js && node --check admin-support-page.js",
+    "check": "node --check server.js && node --check server-utils.js && node --check catalogue.js && node --check order-api.js && node --check checkout.js && node --check admin-auth.js && node --check admin.js && node --check admin-dashboard.js && node --check admin-meals.js && node --check admin-meals-page.js && node --check admin-orders.js && node --check admin-orders-page.js && node --check order-webhook.js && node --check support-agent.js && node --check support-chat.js && node --check support-chat-page.js && node --check admin-support-page.js && node --check hosted-deployment.js && node --check hosted-runtime.js && node --check api/index.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

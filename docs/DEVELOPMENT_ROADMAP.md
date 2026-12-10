@@ -289,6 +289,8 @@ For every task, the milestone prerequisites and relevant documents apply. Comple
 
 ## M12 — Test, secure, and deploy the application
 
+**Video 19 readiness update:** The functional Vercel entry point now reuses the existing frontend/API with encrypted Supabase sessions, shared fenced request leases, persistent quotas, bounded AI reservations, fixed authenticated HTTPS n8n Cloud endpoints and awaited best-effort order notifications. The public demo-order tool stays disabled; optional integrations disable individually. Apply migration 15 and complete verification 16 plus protected-preview/provider checks before release. See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). No live migration or deployment has been performed; M12 acceptance remains pending live evidence.
+
 **Status:** Not started. **Priority:** Release gate.
 
 **Objective:** Consolidate prior checks, close risks, and release a secure fictional demonstration.

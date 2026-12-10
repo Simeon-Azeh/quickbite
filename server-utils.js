@@ -8,6 +8,7 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const MEAL_FIELDS = "id,name,description,category,image_reference,price_fcfa,is_available";
 
 export function readConfig(env) {
+  if (env.VERCEL === "1") throw new Error("This configuration is local-only. Use the hosted entry point.");
   const port = Number(env.PORT || 8000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be a valid port.");
   if ((env.HOST || "127.0.0.1") !== "127.0.0.1" || (env.NODE_ENV || "development") !== "development") {
