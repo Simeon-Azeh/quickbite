@@ -1,63 +1,57 @@
 # QuickBite
 
-**Good food. Delivered fast.** QuickBite is a fictional food-ordering platform for a beginner-friendly AI coding and automation course. Prices use FCFA. **Demo only: no real payments or deliveries.** Use fictional customer data only.
+**Good food. Delivered fast.** QuickBite is a fictional food ordering application for a beginner-friendly AI coding and automation course. Prices use FCFA. Use fictional customer data only: no real payments or deliveries occur.
 
-## Deployment status
+## Main features
 
-The application now has a Vercel-compatible entry point that preserves the existing pages, checkout, administrator interface and support assistant. Hosted sessions, request leases and quotas use private Supabase state; session contents are encrypted. Public demonstration readiness still requires applying migration 15 and completing live verification. Nothing has been deployed by this change.
+- Search and filter the current meal catalogue.
+- Manage a browser-saved cart and review current prices.
+- Save simulated orders through guest checkout, with protected confirmation and retry recovery.
+- Choose an explicit, temporary browser-only checkout learning mode.
+- Sign in as a provisioned administrator to view dashboard metrics, manage meals and update permitted order statuses.
+- Optionally send order-created events to local n8n and enable AI menu help.
+- Check authorized guest order status and save complaint categories for administrator review.
 
-Read [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for exact Vercel settings, environment names, migration order, n8n Cloud requirements, custom-domain setup and rollback. The single-order demo tool is permanently disabled on Vercel. Optional integrations with invalid configuration are disabled individually, leaving the rest of the application available.
-
-## Local features
-
-- Browse, search and filter the current meal catalogue.
-- Save cart identifiers and quantities in browser storage; calculate current FCFA prices.
-- Save simulated guest orders in Supabase with protected confirmations and duplicate-safe retry/recovery.
-- Explicitly select browser-only mock checkout for the learning exercise; it is not an outage fallback.
-- Sign in as a provisioned administrator to view metrics, manage meals and update permitted order statuses.
-- Optionally send order-created events to local n8n, use AI menu help and request administrator review of an authorized fictional order.
-
-Customer account registration/login is not implemented. Guest checkout does not create an administrator identity.
+Customer registration and customer-account login are not implemented; customers use guest sessions.
 
 ## Technologies and architecture
 
-HTML, CSS and browser JavaScript form the frontend. Node.js 24, Express 5 and express-session provide the local backend. Native fetch calls Supabase Auth and PostgreSQL REST/RPC endpoints. Optional n8n workflows provide automation and AI responses. Tests use Node's built-in test runner, assertions and VM, with local HTTP requests and mocked upstream services.
+HTML, CSS and browser JavaScript provide the interface. Node.js 24, Express 5 and express-session provide the local backend. Native fetch connects to Supabase Auth and PostgreSQL REST/RPC endpoints. Optional n8n workflows supply notifications and AI menu responses. Tests use Node's built-in test runner, assertions and VM; no additional test framework is required.
 
 ```text
-Local browser -> Express API -> Supabase Auth / PostgreSQL RPCs
-                            -> optional local n8n workflows
-
-Vercel -> api/index.js -> same Express API -> Supabase durable state / Auth / RPCs
-                                         -> authenticated n8n Cloud HTTPS webhooks
+Browser pages -> same-origin Express API -> Supabase Auth / PostgreSQL RPCs
+                                      -> optional local n8n webhooks
 ```
 
-| Files | Responsibility |
-| --- | --- |
-| `server.js`, `server-utils.js` | Local file allowlist, security middleware, guest sessions, checkout and validation |
-| `cart.js`, `catalogue.js`, page scripts | Browser cart, shared current-catalogue loading and customer interface |
-| `admin-auth.js`, `admin-meals.js`, `admin-orders.js` | Server-verified administrator identity/role and protected operations |
-| `order-webhook.js`, `support-agent.js`, `support-chat.js` | Optional local integration boundaries |
-| `api/index.js`, `hosted-deployment.js`, `hosted-runtime.js`, `vercel.json` | Hosted configuration, encrypted durable sessions, fenced leases, quotas and Vercel entry point |
-| `supabase/` | One-time migrations and separate rollback-based verification scripts |
-| `tests/`, `docs/` | Automated checks, requirements and detailed setup/verification guides |
+- `server.js`: exact public-file allowlist, request protections, guest sessions and checkout routes.
+- `server-utils.js`: configuration, checkout normalization and shared security helpers.
+- `catalogue.js`: shared loader returning validated meals; no fixture fallback on outages.
+- `cart.js`, `menu.js`, `cart-page.js`, `checkout.js`, `order-api.js`, `mock-order.js`: customer flow.
+- `admin-auth.js`, `admin-meals.js`, `admin-orders.js`: server-side administrator authorization and operations; page scripts render the interface.
+- `order-webhook.js`, `support-agent.js`, `support-chat.js`: optional integration boundaries.
+- `supabase/`: schema, permission migrations and separate verification scripts.
+- `tests/`: mocked browser and upstream tests, plus real local Express HTTP requests.
+- `docs/`: requirements, roadmap and detailed phase setup guides. Start with [PROJECT_BRIEF.md](PROJECT_BRIEF.md) and [AGENTS.md](AGENTS.md).
 
-SQL computes authoritative prices and saves order/item snapshots transactionally. Order IDs alone do not authorize confirmation access. Administrator requests verify Auth identity and the approved role. Privileged keys and tokens stay server-side. Request bodies, upstream errors and credentials must not be logged.
+The browser stores cart identifiers and quantities only. Privileged API keys, admin access tokens and confirmation secrets stay on the server. SQL validates orders, computes prices and saves order/item snapshots in a transaction. Admin routes verify identity and role; mutations retain same-origin and CSRF protections.
 
-## Installation and local configuration
+## Installation
 
-Use Node.js **24.x** and npm. From the project directory:
+Use Node.js **24.x** and npm. In the project directory:
 
 ```powershell
 npm ci
 ```
 
-For a new checkout without `.env`, copy the template. Never overwrite an existing private configuration:
+This installs the versions in the committed lockfile. Do not replace an existing private `.env`. For a new checkout without one:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Fill `.env` privately using your dedicated development project. These are placeholders, not usable credentials:
+## Environment configuration
+
+Edit `.env` privately. The following values are placeholders, not usable credentials:
 
 ```dotenv
 PORT=8000
@@ -67,10 +61,6 @@ SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_PRIVATELY
 SUPABASE_SECRET_KEY=sb_secret_REPLACE_PRIVATELY
 SESSION_SECRET=REPLACE_WITH_RANDOM_HEX
-APP_ORIGIN=
-SESSION_ENCRYPTION_KEY=
-AI_DAILY_REQUEST_LIMIT=50
-AI_HOURLY_REQUEST_LIMIT=10
 
 N8N_WEBHOOK_ENABLED=false
 N8N_WEBHOOK_URL=
@@ -83,75 +73,83 @@ N8N_SUPPORT_CHAT_URL=
 N8N_SUPPORT_CHAT_SECRET=
 ```
 
-Generate a session secret privately using the following command. Its output is sensitive: do not record, paste into chat or commit it.
+Generate the session secret privately; this prints a new random value, so keep its output out of recordings and chat:
 
 ```powershell
 node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 ```
 
-Keep actual credentials in `.env` (ignored by Git), never in browser code or workflow exports. The Supabase secret is privileged across the project; application table restrictions do not restrict unrelated project resources. Restart after environment changes. Inherited shell variables take precedence over `--env-file` values.
+Never commit `.env`, paste private values into frontend code, or share credentials. Use separate random secrets for integrations. Optional settings can remain empty while their flags are `false`. Restart the application after environment changes; inherited terminal environment variables take precedence over `--env-file` values.
+
+The Supabase secret key is privileged across the project. Use a dedicated development project and keep it server-only; application table restrictions do not limit access to unrelated project resources.
 
 ## Supabase setup
 
-Use the SQL Editor as `postgres` in a dedicated fictional-data project. Inspect existing migration history first: these scripts are one-time migrations, not a reset tool. For a fresh project, run the following files under `supabase/` in order:
+In a dedicated development Supabase project, use the SQL Editor as `postgres`. Inspect each script first. These are **one-time migrations**: check which have already succeeded and do not blindly rerun them or reset existing data.
 
-1. `01_schema_seed.sql`
-2. `02_security.sql`
-3. `03_checkout.sql`
-4. `05_confirmation_recovery.sql`
-5. `06_admin_auth.sql`
-6. `07_admin_dashboard.sql`
-7. `09_admin_meals.sql`
-8. `11_admin_orders.sql`
-9. `13_support_demo_status.sql` — optional local single-order demonstration only; omit for a new public project.
-10. `14_support_reviews.sql` — website support-review actions.
-11. `15_hosted_runtime.sql` — required for Vercel: encrypted sessions, shared leases/quotas and fenced wrappers around existing mutations.
+For a fresh project, run migrations in this order:
 
-Files `04`, `08`, `10`, `12` and `16` are development verification scripts, not migrations. Run after their corresponding migrations and prerequisites; checkout verification also needs migration 05. They roll back fixture changes. If an assertion leaves a transaction open, issue `ROLLBACK`; do not commit the test transaction. Administrator checks need a provisioned admin profile. Scripts 04 and 16 include additional two-connection locking procedures.
+1. `01_schema_seed.sql` — tables, constraints and fictional meals.
+2. `02_security.sql` — roles, restricted grants and row-level security.
+3. `03_checkout.sql` — transactional checkout and protected confirmations.
+4. `05_confirmation_recovery.sql` — protected attempt recovery.
+5. `06_admin_auth.sql` — backend administrator-role lookup.
+6. `07_admin_dashboard.sql` — dashboard metrics.
+7. `09_admin_meals.sql` — protected meal management.
+8. `11_admin_orders.sql` — protected order management.
+9. `13_support_demo_status.sql` — optional single-demo-order support tool.
+10. `14_support_reviews.sql` — support-review queue for website support actions.
 
-Provision staff through Supabase Auth and an approved `profiles` role using [M05_ADMIN_AUTH.md](docs/M05_ADMIN_AUTH.md). Disable public new-user sign-ups for this staff-only demo. Never assign roles from user-editable metadata.
+All filenames above are under `supabase/`. The numbered files `04`, `08`, `10` and `12` are verification scripts, not migrations. Run them separately in development after the corresponding migrations; checkout verification requires migration 05. They use rollback-based checks: follow each script's instructions and issue `ROLLBACK` if a failed assertion leaves a transaction open. The checkout script also describes a separate two-session concurrency check.
 
-See [backend setup](docs/M04_BACKEND_SETUP.md) and [persistent checkout](docs/M04_PERSISTENT_CHECKOUT.md) for local history. For Vercel, additionally set `APP_ORIGIN` to one canonical HTTPS origin and `SESSION_ENCRYPTION_KEY` to a separate random 32-byte value encoded as 64 hex characters. Keep both session keys stable across deployments. Use separate databases/credentials for protected previews and production.
+Provision administrator Auth users and their matching `profiles` role manually using [M05_ADMIN_AUTH.md](docs/M05_ADMIN_AUTH.md). Use private passwords and verified UUIDs. Disable public Auth sign-ups for this staff-only demo; no public role assignment is provided.
 
-## n8n integration
+See [backend setup](docs/M04_BACKEND_SETUP.md) and [persistent checkout](docs/M04_PERSISTENT_CHECKOUT.md) for permission checks, recovery rules and detailed setup.
 
-Integrations are disabled by default. Local mode accepts fixed loopback destinations; hosted mode accepts fixed authenticated `https://YOUR_WORKSPACE.app.n8n.cloud/webhook/YOUR_PATH` endpoints only, without credentials/query/fragment or redirects. Keep different random secrets for each integration.
+## n8n and AI integration
 
-| Integration | Local configuration and receiver contract |
+Integrations are disabled by default and require separately configured local n8n workflows. This repository does not automatically install or publish them.
+
+| Integration | Requirements |
 | --- | --- |
-| Order-created event | `N8N_WEBHOOK_ENABLED=true`, full `N8N_WEBHOOK_URL`, private `N8N_WEBHOOK_SECRET`; POST JSON with Header Auth `X-QuickBite-Webhook-Secret` |
-| Website AI menu chat | `SUPPORT_CHAT_ENABLED=true`, full `N8N_SUPPORT_CHAT_URL`, separate `N8N_SUPPORT_CHAT_SECRET`; POST with Header Auth `X-QuickBite-Chat-Secret`; return `application/json` containing `{ "output": "Menu answer" }` |
-| Single-order demonstration tool | `SUPPORT_AGENT_ENABLED=true`, separate 64-character hex `SUPPORT_AGENT_SECRET`, one approved `SUPPORT_DEMO_ORDER_REFERENCE`; read-only tool requires `X-QuickBite-Support-Secret` |
+| Order-created notification | Enable `N8N_WEBHOOK_ENABLED`; set the full loopback endpoint in `N8N_WEBHOOK_URL` and a separate random `N8N_WEBHOOK_SECRET`. Receiver: POST JSON with Header Auth `X-QuickBite-Webhook-Secret`. |
+| Website AI menu chat | Enable `SUPPORT_CHAT_ENABLED`; set the full loopback endpoint in `N8N_SUPPORT_CHAT_URL` and separate `N8N_SUPPORT_CHAT_SECRET`. Receiver: POST with Header Auth `X-QuickBite-Chat-Secret`; return JSON `{ "output": "Menu answer" }` with `application/json`. Configure model credentials privately in n8n. |
+| Restricted demo-order tool | Enable `SUPPORT_AGENT_ENABLED`, set a separate 64-character random hex `SUPPORT_AGENT_SECRET`, and choose one fictional `SUPPORT_DEMO_ORDER_REFERENCE`. Calls require `X-QuickBite-Support-Secret`. This is separate from website chat. |
 
-Model credentials belong privately in n8n. Ground menu answers in the current public catalogue; do not give website chat private data, order tools, write tools or conversation memory. Minimize execution and model-provider retention. Pattern-based filtering cannot guarantee that arbitrary free text contains no personal information.
+Example endpoint placeholders are `http://localhost:5678/webhook/YOUR_ORDER_ENDPOINT` and `http://localhost:5678/webhook/YOUR_CHAT_ENDPOINT`. URLs must be fixed loopback destinations without embedded credentials, query strings or fragments. Redirects are rejected. Enabled configuration is validated at startup.
 
-`automations/order-notifications.json` is an inactive manual learning example generating text, not an authenticated webhook receiver or actual email delivery. Order-event delivery is best effort with a three-second timeout and no durable retry queue. A missed notification must never trigger a replacement order.
+Ground website AI answers in the current public `/api/meals` catalogue. Do not connect website chat to private order tools, write tools or conversation memory. Keep credentials out of workflow exports and minimize execution/model-provider payload retention. The application cannot enforce external retention settings or guarantee AI accuracy.
 
-Hosted checkout awaits the bounded notification attempt before responding; notification failure never changes a saved order into a failed order. Delivery remains best effort: a process failure or lost database response can still lose an event. No outbox or automatic delivery retry is claimed.
+Order notifications are best effort with a three-second timeout, no durable queue and no automatic retry. A successful HTTP acknowledgement does not prove downstream notification delivery. `automations/order-notifications.json` is an inactive manual learning example that builds notification text; it is not the webhook receiver and sends no actual email.
 
-Hosted chat maps visitor messages to fixed server-owned menu prompts, so raw visitor text never reaches the model/webhook. Order actions remain deterministic and guest-authorized. Shared AI reservations default to 50/day and 10/hour; failures consume reservations. Configure workflow token/iteration limits and provider spending alerts before enabling it. [Deployment guide](docs/DEPLOYMENT_GUIDE.md) contains the exact contract. Detailed local guides: [webhooks](docs/N8N_WEBHOOK_SETUP.md), [restricted demo tool](docs/SUPPORT_AGENT_DEMO.md), [website assistant](docs/M10_WEBSITE_ASSISTANT.md).
+See [order webhook setup](docs/N8N_WEBHOOK_SETUP.md), [support demo](docs/SUPPORT_AGENT_DEMO.md) and [website assistant setup](docs/M10_WEBSITE_ASSISTANT.md).
 
-## Run and test locally
+## Run locally
 
 ```powershell
 npm start
-npm run check
-npm test
-node --test tests/deployment.test.js
 ```
 
-`npm start` runs `node --env-file=.env server.js`. Open **http://localhost:8000** (or the configured port); use `localhost` consistently. Administrator sign-in is `/admin-login.html`. Do not serve the repository with a general-purpose directory server: private files must stay behind Express's exact public-file allowlist.
+This runs `node --env-file=.env server.js`. Open **http://localhost:8000** (or the configured port); use `localhost` consistently in the browser. Admin sign-in is `/admin-login.html`. Do not serve the project directory with a general-purpose static server: Express deliberately exposes only approved public assets.
 
-`npm run check` syntax-checks the scripts listed in `package.json`, including the hosted entry point, configuration and runtime. `npm test` runs all test files. Deployment tests exercise the functional app across independent instances with a shared mock database; no Supabase, n8n, Vercel or domain service is contacted. Existing tests cover validation, guest isolation/recovery, admin authorization/interfaces, webhook failure isolation and chat boundaries. Tests do not require real `.env` values, apply SQL or prove deployed policies/platform routing. Historical counts in phase documents describe earlier snapshots.
+## Automated checks
+
+```powershell
+npm run check
+npm test
+node --test tests/catalogue.test.js
+```
+
+`check` performs syntax checks on the scripts listed in `package.json`. `test` runs all `tests/*.test.js` files, including catalogue validation/retry, checkout recovery, administrator access and interfaces, webhook delivery isolation, and support tools/chat. The last command runs only the catalogue regression tests.
+
+Tests use mocked Supabase/n8n responses and simulated browser elements; they do not need `.env` or live service credentials. They do not apply SQL or contact real services. Separately verify migrations/permissions, concurrent SQL behavior, real browser keyboard/mobile flows, and authenticated n8n workflows with fictional data. Historical test counts in phase documents describe earlier snapshots.
 
 ## Educational limitations
 
-- Local sessions, request locks and limits remain process-local. Hosted mode instead uses Supabase, Secure cookies and fixed HTTPS host validation; deployment restarts retain hosted recovery state when database and keys are unchanged.
-- Do not replace uncertain orders blindly. If an invocation is interrupted, its 120-second database lease can temporarily return 409; retry the same attempt after it expires.
-- Notifications are awaited on Vercel but are not guaranteed delivery. Daily reporting remains an n8n Cloud schedule, not a background function in Vercel.
-- There are no real payments, deliveries, customer accounts or live human support. Review requests save categories without promising a response time.
-- Checkout accepts up to 20 distinct meals; early cart enforcement remains a separate improvement.
-- AI can be inaccurate and privacy patterns are incomplete. Use fictional data only.
-- Browser/device/accessibility checks, live database authorization, concurrency, backup/restore, hosted workflow and Vercel/domain checks remain manual release gates.
-
-Project rules: [AGENTS.md](AGENTS.md). Requirements: [PROJECT_BRIEF.md](PROJECT_BRIEF.md). Progress and acceptance gates: [development roadmap](docs/DEVELOPMENT_ROADMAP.md).
+- Local development only: startup rejects production mode and non-loopback binding. HTTPS, Secure cookies, durable shared sessions and reviewed hosting configuration are required before deployment.
+- Restarting loses in-memory sessions and checkout recovery secrets while saved database orders remain. Resolve uncertain orders before restarting; do not create a replacement order just because a response or notification is missing.
+- Guest confirmation access expires within its 24-hour session; administrator sessions last at most one hour. Customer accounts are not available.
+- Checkout accepts at most 20 distinct meals, although the current cart interface does not enforce that limit early.
+- Payments, delivery and customer records are fictional. Human-review requests save a category for staff review; they provide no live response channel or promised response time.
+- AI privacy filtering is pattern-based and AI answers can be wrong. Never submit personal, login or payment details.
+- No guaranteed notification delivery, automated database migration runner or real-browser end-to-end test suite is included.

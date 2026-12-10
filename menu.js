@@ -122,11 +122,6 @@ clearFiltersButton.addEventListener("click", function () {
   applyFilters();
 });
 
-// Reject malformed records before any cards or categories are rendered.
-function validateMeals(dataset) {
-  QuickBiteCart.validateCatalogue(dataset);
-}
-
 retryButton.addEventListener("click", loadMeals);
 
 async function loadMeals() {
@@ -145,7 +140,6 @@ async function loadMeals() {
 
   try {
     const dataset = await QuickBiteCatalogue.loadMeals();
-    validateMeals(dataset);
 
     meals = dataset;
     populateCategories();

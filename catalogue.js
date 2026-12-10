@@ -1,4 +1,5 @@
-// Shared same-origin adapter. JSON remains a fixture, never an outage fallback.
+// Shared same-origin adapter: callers receive validated meals or a rejected promise.
+// JSON remains a fixture, never an outage fallback.
 window.QuickBiteCatalogue = {
   async loadMeals() {
     const response = await fetch("/api/meals", { cache: "no-store", signal: AbortSignal.timeout(15000) });
