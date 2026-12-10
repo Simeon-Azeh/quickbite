@@ -13,13 +13,14 @@ const save = req => new Promise((ok, fail) => req.session.save(error => error ? 
 const destroy = req => new Promise((ok, fail) => req.session.destroy(error => error ? fail(error) : ok()));
 const regenerate = req => new Promise((ok, fail) => req.session.regenerate(error => error ? fail(error) : ok()));
 
-export function installAdmin(app, config, { fetchImpl, root, Store, now = Date.now }) {
-  const store = new Store();
+export function installAdmin(app, config, { fetchImpl, root, Store, now = Date.now, runtime }) {
+  const store = runtime ? runtime.store("admin") : new Store();
   const rates = new Map();
   const busy = new Set();
   const cookieName = "quickbite_admin";
-  const cookieOptions = { httpOnly: true, sameSite: "strict", secure: false, path: "/" };
+  const cookieOptions = { httpOnly: true, sameSite: "strict", secure: Boolean(config.hosted), path: "/" };
   const adminSession = session({ store, name: cookieName, secret: config.sessionSecret,
+    proxy: Boolean(config.hosted),
     genid: randomToken, resave: false, saveUninitialized: false, rolling: false,
     cookie: { ...cookieOptions, maxAge: PRELOGIN_MS } });
 
@@ -30,6 +31,7 @@ export function installAdmin(app, config, { fetchImpl, root, Store, now = Date.n
     adminSession(req, res, next);
   });
   app.use("/api/admin", (req, res, next) => {
+    if (runtime) return next();
     // Serialize admin requests so logout cannot race a login/authorization save.
     if (busy.has(req.sessionID)) return res.status(409).json({ error: "Another administrator request is processing. Please retry." });
     const id = req.sessionID;
@@ -74,6 +76,7 @@ export function installAdmin(app, config, { fetchImpl, root, Store, now = Date.n
     next();
   }
   function loginRate(req, res, next) {
+    if (runtime) return next();
     for (const [ip, value] of rates) if (value.until <= now()) rates.delete(ip);
     if (!rates.has(req.ip) && rates.size >= 1000) return res.status(429).json({ error: "Sign-in is busy. Try again in 15 minutes." });
     const rate = rates.get(req.ip) || { count: 0, until: now() + PRELOGIN_MS };

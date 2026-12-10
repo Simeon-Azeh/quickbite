@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.js",
+      "use": "@vercel/node",
+      "config": { "maxDuration": 60, "includeFiles": ["*.html", "*.css", "*.js", "assets/images/**"] }
+    }
+  ],
+  "routes": [
+    { "src": "/.*", "dest": "/api/index.js" }
+  ]
+}

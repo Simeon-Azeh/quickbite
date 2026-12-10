@@ -1,6 +1,7 @@
 import express from "express";
 import { installWebsiteSupport } from "./support-chat.js";
 import session from "express-session";
+import { createHostedRuntime } from "./hosted-runtime.js";
 import { installAdmin } from "./admin-auth.js";
 import { createOrderWebhook, webhookDiagnostic } from "./order-webhook.js";
 import { installSupportAgent } from "./support-agent.js";
@@ -30,8 +31,11 @@ class LocalSessionStore extends session.Store {
 }
 
 export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webhookLogger = console.info, chatTimeoutMs } = {}) {
+  if (process.env.VERCEL === "1" && !config.hosted) throw new Error("Use the hosted configuration on Vercel.");
   const app = express();
-  const store = new LocalSessionStore();
+  const runtime = config.hosted ? createHostedRuntime(config, fetchImpl) : null;
+  if (runtime) fetchImpl = runtime.guardedFetch;
+  const store = runtime ? runtime.store("guest") : new LocalSessionStore();
   const busySessions = new Set();
   const ipRates = new Map();
   const notifyOrderCreated = createOrderWebhook(config.webhook, { fetchImpl });
@@ -48,7 +52,18 @@ export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webh
       "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
     // n8n may resolve localhost to ::1 while this server binds IPv4 loopback.
     // Allow the exact numeric Host/port only for the two read-only tool routes.
-    const localToolRead = req.method === "GET" && ["/api/meals", "/api/support/demo-order-status"].includes(req.path);
+    if (config.hosted) {
+      res.set({ "Strict-Transport-Security": "max-age=31536000", "X-Frame-Options": "DENY",
+        "CDN-Cache-Control": "no-store", "Vercel-CDN-Cache-Control": "no-store" });
+      if (req.get("x-forwarded-proto") !== "https" || (req.get("x-forwarded-host") && req.get("x-forwarded-host") !== browserHost)) {
+        return res.status(400).send("Use the configured HTTPS address.");
+      }
+      if (req.url.length > 2048) return res.status(414).send("Request address is too long.");
+      const rawPath = req.url.split("?")[0];
+      if (rawPath.includes("%") || rawPath.split("/").some(part => part.startsWith(".")) || rawPath === "/api/index.js") return res.status(404).send("Not found.");
+      if (rawPath === "/api/support/demo-order-status" || rawPath.startsWith("/api/support/demo-order-status/")) return res.status(404).send("Not found.");
+    }
+    const localToolRead = !config.hosted && req.method === "GET" && ["/api/meals", "/api/support/demo-order-status"].includes(req.path);
     if (req.headers.host !== browserHost && !(localToolRead && req.headers.host === toolAddress.host)) {
       return res.status(400).send("Use the configured localhost address.");
     }
@@ -81,18 +96,22 @@ export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webh
     next();
   });
   app.use("/api", express.json({ limit: "16kb", strict: true, inflate: false }));
+  if (runtime) app.use(runtime.middleware);
   // Read-only service authentication is separate from guest/admin browser sessions.
   installSupportAgent(app, config, { fetchImpl });
   // Admin middleware owns a separate cookie/store and protects its HTML route.
-  installAdmin(app, config, { fetchImpl, root, Store: LocalSessionStore, now: adminNow });
+  installAdmin(app, config, { fetchImpl, root, Store: LocalSessionStore, now: adminNow, runtime });
   const guestSession = session({ store, name: "quickbite_guest", secret: config.sessionSecret,
+    proxy: Boolean(config.hosted),
     genid: token, resave: false, saveUninitialized: false, rolling: false,
-    cookie: { httpOnly: true, sameSite: "strict", secure: false, path: "/", maxAge: SESSION_MS } });
+    cookie: { httpOnly: true, sameSite: "strict", secure: Boolean(config.hosted), path: "/", maxAge: SESSION_MS } });
   // Public menu chat has its own identity. Never replace a lost checkout cookie.
-  const chatSession = session({ store: new LocalSessionStore(), name: "quickbite_chat", secret: config.sessionSecret,
+  const chatSession = session({ store: runtime ? runtime.store("chat") : new LocalSessionStore(), name: "quickbite_chat", secret: config.sessionSecret,
+    proxy: Boolean(config.hosted),
     genid: token, resave: false, saveUninitialized: false, rolling: false,
-    cookie: { httpOnly: true, sameSite: "strict", secure: false, path: "/api/support/chat", maxAge: SESSION_MS } });
+    cookie: { httpOnly: true, sameSite: "strict", secure: Boolean(config.hosted), path: "/api/support/chat", maxAge: SESSION_MS } });
   app.use("/api", (req, res, next) => {
+    if (req.path === "/meals") return next();
     const menuChat = ["/support/chat", "/support/chat/session"].includes(req.path);
     return (menuChat ? chatSession : guestSession)(req, res, next);
   });
@@ -128,7 +147,7 @@ export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webh
   function sessionHash(req) { return createHmac("sha256", config.sessionSecret).update(`guest-session:${req.sessionID}`).digest("hex"); }
   const saveSession = req => new Promise((resolveSave, reject) => req.session.save(error => error ? reject(error) : resolveSave()));
 
-  installWebsiteSupport(app, config, { requireSession, requireCsrf, supabase, sessionHash, sha256, exactKeys, fetchImpl, timeoutMs: chatTimeoutMs });
+  installWebsiteSupport(app, config, { requireSession, requireCsrf, supabase, sessionHash, sha256, exactKeys, fetchImpl, timeoutMs: chatTimeoutMs, runtime });
 
   app.get("/api/meals", async (req, res) => {
     try {
@@ -167,6 +186,7 @@ export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webh
 
   // Serialize metadata mutation per session; persistent duplicate protection is SQL's job.
   app.use(["/api/checkout-attempts", "/api/orders"], (req, res, next) => {
+    if (runtime) return next(); // database lease serializes every guest request
     if (req.method !== "POST") return next();
     if (busySessions.has(req.sessionID)) return res.status(409).json({ error: "A checkout request is processing. Retry the same attempt later." });
     busySessions.add(req.sessionID);
@@ -175,6 +195,7 @@ export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webh
     next();
   });
   function rateLimit(req, res, next) {
+    if (runtime) return next(); // shared quotas run before session access
     const now = Date.now();
     for (const [ip, rate] of ipRates) if (rate.resetAt <= now) ipRates.delete(ip);
     if (!ipRates.has(req.ip) && ipRates.size >= 1000) return res.status(429).json({ error: "Try again later." });
@@ -232,6 +253,12 @@ export function createApp(config, { fetchImpl = fetch, adminNow = Date.now, webh
       return res.status(error.databaseRejected ? 422 : 503).json({ code: error.databaseRejected ? "CHECKOUT_REJECTED" : "OUTCOME_UNCERTAIN", error: error.databaseRejected
         ? "The database rejected this checkout. Review current meals and details."
         : "The outcome is uncertain. Retry the same attempt ID and unchanged payload; do not create a new order." });
+    }
+    if (config.hosted) {
+      if (result.ok === true && result.replayed === false) {
+        try { await notifyOrderCreated(result.order, payload.items); } catch { /* saved order is unaffected */ }
+      }
+      return res.status(result.ok ? 200 : 409).json(result);
     }
     res.status(result.ok ? 200 : 409).json(result);
     // Separate from checkout's error boundary and response: notification failure
