@@ -140,7 +140,6 @@ async function loadCartMeals() {
   cartStatus.textContent = "Loading your cart and current meal information.";
   try {
     const dataset = await QuickBiteCatalogue.loadMeals();
-    QuickBiteCart.validateCatalogue(dataset);
     cartMeals = dataset;
     catalogueLoaded = true;
     invalidEdits.clear();

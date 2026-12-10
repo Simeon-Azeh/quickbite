@@ -140,7 +140,6 @@ async function loadCheckoutMeals() {
   checkoutStatus.textContent = "Loading current meal information.";
   try {
     const dataset = await QuickBiteCatalogue.loadMeals();
-    QuickBiteCart.validateCatalogue(dataset);
     checkoutMeals = dataset;
     refreshCheckoutSummary();
     if (document.activeElement === retryCheckout && !deliveryFields.disabled) {
