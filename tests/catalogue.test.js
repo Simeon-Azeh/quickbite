@@ -21,7 +21,7 @@ class Element {
 }
 
 // Run the actual shared loader and cart validator, with no network or storage writes.
-async function browser(dataset, script) {
+async function browser(dataset, script, search = "") {
   const elements = {}, calls = [], writes = [];
   const savedCart = JSON.stringify([{ meal_id: "classic-burger", quantity: 2 }]);
   const context = vm.createContext({
@@ -40,11 +40,11 @@ async function browser(dataset, script) {
       assert.equal(url, "/api/meals", "Catalogue loading must not submit an order or use a fixture fallback");
       return { ok: true, json: async () => dataset };
     },
-    AbortSignal, console: { error() {} }
+    URLSearchParams, AbortSignal, console: { error() {} }
   });
   context.window = context;
   context.addEventListener = () => {};
-  context.location = { replace: () => assert.fail("Unexpected redirect") };
+  context.location = { search, replace: () => assert.fail("Unexpected redirect") };
   // Existing tests cover persistent checkout. This isolates catalogue loading from session bootstrap.
   if (script === "checkout.js") context.document.getElementById("checkout-mode").value = "mock";
   for (const file of ["cart.js", "catalogue.js", ...(script === "checkout.js" ? ["order-api.js", "mock-order.js"] : []), ...(script ? [script] : [])]) {
@@ -94,3 +94,13 @@ for (const [script, retryId, statusId, blockedId] of [
     assert.equal(page.writes.length, 0);
   });
 }
+
+
+test("homepage search filters the menu and clear filters restores available meals", async () => {
+  const page = await browser(meals, "menu.js", "?q=Classic+Burger");
+  assert.equal(page.elements["meal-search"].value, "Classic Burger");
+  assert.match(page.elements["menu-status"].textContent, /^1 of /);
+  page.elements["clear-filters"].events.click();
+  assert.equal(page.elements["meal-search"].value, "");
+  assert.equal(page.elements["meal-list"].children.length, meals.filter(meal => meal.is_available).length);
+});

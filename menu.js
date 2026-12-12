@@ -7,6 +7,8 @@ const filterControls = document.getElementById("menu-filters");
 const searchInput = document.getElementById("meal-search");
 const categorySelect = document.getElementById("meal-category");
 const clearFiltersButton = document.getElementById("clear-filters");
+// Apply searches submitted from the homepage using the existing menu filters.
+searchInput.value = window.location.search ? new URLSearchParams(window.location.search).get("q") || "" : "";
 let hasLoadedMeals = false;
 let isLoading = false;
 const retryButton = document.getElementById("retry-menu");

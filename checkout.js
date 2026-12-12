@@ -106,7 +106,7 @@ function refreshCheckoutSummary() {
   if (!checkoutMeals || storageWarning) {
     document.getElementById("checkout-subtotal").textContent = "Not available";
     document.getElementById("checkout-total").textContent = "Not available";
-    checkoutStatus.textContent = storageWarning || "Current meal information must load before a demo order can be simulated.";
+    checkoutStatus.textContent = storageWarning || "Please wait for the menu to load before placing your order.";
     return false;
   }
   const summary = QuickBiteCart.calculateCartTotals(entries, checkoutMeals);
@@ -124,8 +124,8 @@ function refreshCheckoutSummary() {
   deliveryFields.disabled = !summary.canCheckout;
   reviewedSignature = summary.canCheckout ? summarySignature(summary) : "";
   checkoutStatus.textContent = summary.canCheckout
-    ? usesDatabase() ? "Review your cart and fictional details. Success saves the simulated order to the database. No real payment or delivery occurs."
-      : "Learning mode: this explicit mock creates only an in-memory result; nothing is submitted or saved to the database."
+    ? usesDatabase() ? "Review your order and fictional delivery details before placing your order."
+      : "Preview only: your order and details will not be saved."
     : "Checkout is blocked. Use Edit cart to resolve missing, unavailable, or invalid items.";
   return summary.canCheckout;
 }
@@ -186,16 +186,16 @@ function renderConfirmation(order, persistent = true) {
   addText(`Subtotal: ${order.subtotal_fcfa} FCFA`);
   addText(`Delivery fee: ${order.delivery_fee_fcfa} FCFA`);
   addText(`Final total: ${order.total_fcfa} FCFA`);
-  addText(`Fictional recipient: ${order.delivery.name}`);
-  addText(`Fictional phone: ${order.delivery.phone}`);
-  addText(`Fictional delivery address: ${order.delivery.address}`);
+  addText(`Recipient: ${order.delivery.name}`);
+  addText(`Phone: ${order.delivery.phone}`);
+  addText(`Delivery address: ${order.delivery.address}`);
   addText(`Instructions: ${order.delivery.instructions || "None provided"}`);
   document.getElementById("checkout-review").hidden = true;
   document.getElementById("demo-confirmation").hidden = false;
-  document.getElementById("confirmation-heading").textContent = persistent ? "Your simulated order is saved" : "Learning mode: mock order confirmed";
+  document.getElementById("confirmation-heading").textContent = persistent ? "Your order is confirmed" : "Your order preview";
   document.getElementById("confirmation-notice").textContent = persistent
-    ? "This simulated order and fictional delivery details are stored in the database. Confirmation requires this authorized guest session and expires within its 24-hour window. Refresh never places another order."
-    : "Explicit learning mode: this mock order is in memory only, is not durably stored, and is lost on refresh. No delivery details were submitted to the backend.";
+    ? "QuickBite is an educational simulation. No real payments or deliveries take place. Your order is saved; you can view this confirmation in this session for up to 24 hours."
+    : "QuickBite is an educational simulation. No real payments or deliveries take place. This preview is not saved and disappears when you refresh.";
   document.getElementById("confirmation-heading").focus();
 }
 
@@ -215,8 +215,8 @@ async function finishConfirmation(order, { persistent = true, recovered = false,
     document.getElementById("clear-recovered-cart").hidden = false;
   }
   checkoutStatus.textContent = persistent
-    ? recovered ? "Protected confirmation recovered. No new order was submitted." : "The database confirmed the saved simulated order. No real payment was taken."
-    : "Learning-mode mock completed locally. No database order was created.";
+    ? recovered ? "Protected confirmation recovered. No new order was submitted." : "Your order has been saved."
+    : "Your preview is ready. It has not been saved.";
   if (persistent && !await persistentSession.acknowledge()) {
     checkoutStatus.textContent += " Receipt acknowledgment could not be saved; use confirmation recovery if you refresh.";
   }
@@ -240,7 +240,7 @@ deliveryForm.addEventListener("submit", async function (event) {
   const errors = validateDeliveryDetails(delivery);
   showDeliveryErrors(errors);
   if (Object.keys(errors).length) {
-    checkoutStatus.textContent = "Please correct the highlighted delivery details. No demo order was accepted.";
+    checkoutStatus.textContent = "Please correct the highlighted delivery details. No order was placed.";
     return;
   }
   const previousReview = reviewedSignature;
@@ -250,7 +250,7 @@ deliveryForm.addEventListener("submit", async function (event) {
   deliveryFields.disabled = true;
   retryCheckout.disabled = true;
   deliveryForm.setAttribute("aria-busy", "true");
-  checkoutStatus.textContent = "Checking the current catalogue and processing your demo order. Please wait.";
+  checkoutStatus.textContent = "Checking the current catalogue and processing your order. Please wait.";
   let returnMessage = "";
   try {
     const catalogue = await QuickBiteCatalogue.loadMeals();
@@ -268,7 +268,7 @@ deliveryForm.addEventListener("submit", async function (event) {
       return;
     }
     if (summarySignature(totals) !== previousReview) {
-      returnMessage = "Prices or cart quantities changed. The summary has been updated. Review the new amounts, then select Place demo order again to accept them.";
+      returnMessage = "Prices or cart quantities changed. The summary has been updated. Review the new amounts, then select Place order again to accept them.";
       return;
     }
     const cartSnapshot = JSON.stringify(entries);
@@ -288,7 +288,7 @@ deliveryForm.addEventListener("submit", async function (event) {
     await finishConfirmation(result.order, { persistent: usesDatabase(), entries: lastSubmittedEntries });
   } catch (error) {
     checkoutMeals = null;
-    returnMessage = "The demo order could not be accepted because current meal or cart information could not be verified. Your details are preserved. Retry loading meals, then try again.";
+    returnMessage = "We could not verify your cart. Your details are preserved. Reload the meals, then try again.";
     retryCheckout.hidden = false;
   } finally {
     submitting = false;
@@ -303,7 +303,7 @@ deliveryForm.addEventListener("submit", async function (event) {
 });
 
 deliveryForm.addEventListener("input", function () {
-  if (!submitting && !confirmedOrder) checkoutStatus.textContent = "Details changed. Review them before selecting Place demo order.";
+  if (!submitting && !confirmedOrder) checkoutStatus.textContent = "Details changed. Review them before selecting Place order.";
 });
 async function initializeCheckout() {
   deliveryFields.disabled = true;
@@ -328,7 +328,7 @@ async function initializeCheckout() {
     await loadCheckoutMeals();
   } catch {
     sessionReady = false;
-    checkoutStatus.textContent = "Guest session could not be verified. A previous order may need recovery; no replacement order or mock fallback was started. Retry connecting, or return to Cart.";
+    checkoutStatus.textContent = "We could not verify your checkout session. Try connecting again or return to your cart. Check any previous confirmation before placing another order.";
     retryCheckout.textContent = "Retry guest connection";
     retryCheckout.hidden = false;
   } finally {
@@ -341,8 +341,8 @@ retryCheckout.addEventListener("click", () => usesDatabase() && !sessionReady ? 
 modeSelect.addEventListener("change", () => {
   if (!submitting && !confirmedOrder) {
     document.getElementById("mode-description").textContent = usesDatabase()
-      ? "Database mode submits fictional delivery information to the backend and stores the successful order."
-      : "Explicit learning mode: mock-order.js creates only an in-memory confirmation. No persistent order submission or fallback occurs.";
+      ? "Your order and fictional delivery details will be saved."
+      : "Preview only: your order and details will not be saved.";
     initializeCheckout();
   }
 });

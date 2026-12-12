@@ -14,9 +14,9 @@ function updateCartSummary(entries, storageWarning = "") {
   document.getElementById("cart-subtotal").textContent = blocked ? "Not available" : `${summary.subtotal_fcfa} FCFA`;
   document.getElementById("cart-total").textContent = blocked ? "Not available" : `${summary.total_fcfa} FCFA`;
   document.getElementById("cart-readiness").textContent = blocked
-    ? "Totals and checkout eligibility are blocked. Resolve invalid quantities, missing or unavailable meals, or storage/loading problems."
+    ? "Please check any cart warnings before continuing to checkout."
     : entries.length === 0 ? "Your cart is empty. Add a meal before continuing."
-    : "Amounts use current menu prices with a fixed 0 FCFA delivery fee. Proceed to save a simulated database order; no real payment or delivery will occur.";
+    : "Your total includes current menu prices and free delivery. Ready to check out.";
   return summary;
 }
 

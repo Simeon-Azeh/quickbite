@@ -62,7 +62,7 @@ test("homepage, original frontend assets and public catalogue are accessible wit
     assert.equal(response.headers["strict-transport-security"], "max-age=31536000");
     assert.equal(response.headers["referrer-policy"], "no-referrer");
   }
-  assert.match((await f.send("/")).text, /Demo only: no real payments or deliveries\./);
+  assert.match((await f.send("/")).text, /QuickBite is an educational simulation\. No real payments or deliveries take place\./);
   const catalogue = await f.send("/api/meals");
   assert.equal(catalogue.status, 200); assert.equal(catalogue.json.length, 4);
   assert.equal(catalogue.headers["set-cookie"], undefined);

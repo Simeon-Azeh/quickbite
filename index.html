@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QuickBite | Good food. Delivered fast.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="cart.js" defer></script>
   <link rel="stylesheet" href="support-chat.css">
   <script src="support-chat-page.js" defer></script>
 </head>
-<body>
+<body class="home-page">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header container">
@@ -18,43 +21,64 @@
       <ul class="nav-list">
         <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
         <li><a class="nav-link" href="menu.html">Food menu</a></li>
-        <li><a class="nav-link nav-link--cart" href="cart.html" data-cart-count>Cart</a></li>
+        
       </ul>
     </nav>
+    <div class="header-tools">
+      <form class="header-search" action="menu.html" method="get" role="search" aria-label="Search meals">
+        <input type="search" name="q" placeholder="Search meals" aria-label="Search meals">
+        <button type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        </button>
+      </form>
+      <a class="header-cart" href="cart.html">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+        <span data-cart-count>Cart</span>
+      </a>
+    </div>
   </header>
 
   <main class="container" id="main-content" tabindex="-1">
     <section class="hero" aria-labelledby="hero-heading">
-      <h1 id="hero-heading">Good food. Delivered fast.</h1>
-      <p class="hero-introduction">Welcome to QuickBite! Discover a fictional food ordering experience, built step by step as a learning project.</p>
-      <p class="hero-action"><a class="button" href="menu.html">Browse meals</a></p>
+      <div class="hero-copy">
+      <h1 id="hero-heading">Good food.<br><span>Delivered fast.</span></h1>
+      <p class="hero-introduction">Find your favourites, discover something new, and build your perfect meal.</p>
+      <p class="hero-action"><a class="button" href="menu.html">Browse meals <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-photo-frame">
+          <img class="hero-photo" src="assets/images/classic-burger.jpg" width="1254" height="1254" alt="A burger with cheese, crisp lettuce, tomato and pickles on a sesame bun" fetchpriority="high">
+        </div>
+        <div class="hero-menu-label" aria-hidden="true"><span class="hero-menu-dot"></span> Good food. Delivered fast.</div>
+        <a class="hero-menu-link" href="menu.html"><span>Food menu</span><span class="hero-menu-arrow" aria-hidden="true">&nearr;</span></a>
+      </div>
     </section>
 
     <aside class="demo-notice" aria-labelledby="demo-heading">
-      <h2 id="demo-heading">Educational project</h2>
-      <p>Demo only: no real payments or deliveries.</p>
+      <h2 id="demo-heading">Educational simulation</h2>
+      <p>QuickBite is an educational simulation. No real payments or deliveries take place.</p>
     </aside>
 
     <section class="planned-features" aria-labelledby="planned-heading">
       <h2 id="planned-heading">Explore QuickBite</h2>
-      <p>Browse our fictional menu, manage your cart, and try a simulated demo checkout. Provisioned administrators can sign in; management features are planned for later milestones.</p>
+      <p>Great choices for every craving, all in one place.</p>
 
       <div class="card-grid">
       <section class="content-card" id="food-menu" aria-labelledby="food-menu-heading" tabindex="-1">
         <h3 id="food-menu-heading">Food menu</h3>
-        <p>Browse available fictional meals, search by name, and filter by category. Prices are shown in FCFA. Only simulated demo orders are supported.</p>
+        <p>Find your next favourite by name or category. All prices are in FCFA.</p>
         <p><a href="menu.html">Explore the food menu</a></p>
       </section>
 
       <section class="content-card" id="shopping-cart" aria-labelledby="shopping-cart-heading" tabindex="-1">
         <h3 id="shopping-cart-heading">Shopping cart</h3>
-        <p>Add meals, change quantities, remove items, review totals, and try demo checkout with fictional delivery details.</p>
+        <p>Bring your favourites together and review your order before checkout.</p>
         <p><a href="cart.html">View your cart</a></p>
       </section>
 
       <section class="content-card" id="administrator-sign-in" aria-labelledby="administrator-heading" tabindex="-1">
         <h3 id="administrator-heading">Administrator sign-in</h3>
-        <p>Provisioned staff can sign in securely. Meal and order management will follow in later tasks.</p>
+        <p>Staff access to manage meals, orders and customer enquiries.</p>
         <p><a href="admin-login.html">Administrator sign-in</a></p>
       </section>
       </div>
