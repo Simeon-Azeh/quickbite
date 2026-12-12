@@ -128,7 +128,7 @@ window.QuickBiteCart = (function () {
       updateNavigationCartCount();
       return { ok: true, message: "The saved cart was cleared." };
     } catch (error) {
-      return { ok: false, message: "The demo order succeeded, but the saved cart could not be cleared. It may still contain these meals; review it before starting another order." };
+      return { ok: false, message: "Your order was confirmed, but your cart could not be cleared. It may still contain these meals; review it before starting another order." };
     }
   }
 

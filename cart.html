@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your cart | QuickBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="cart.js" defer></script>
   <script src="catalogue.js" defer></script>
@@ -26,7 +29,7 @@
   <main class="container" id="main-content" tabindex="-1">
     <section class="cart-content" aria-labelledby="cart-heading">
       <h1 id="cart-heading" tabindex="-1">Your cart</h1>
-      <p>Edit quantities from 1 to 99, remove a meal, and review current prices. Guest checkout saves a simulated database order using fictional delivery details; no real payment or delivery occurs.</p>
+      <p>Your favourites, ready to review. Adjust quantities or keep browsing before checkout.</p>
       <p id="empty-checkout" class="empty-checkout-notice" role="status">Your cart must contain available meals before checkout. Please add a meal, then try again.</p>
       <p id="cart-status" role="status" aria-atomic="true"></p>
       <p id="cart-storage-notice" role="status" aria-atomic="true"></p>
@@ -37,17 +40,17 @@
         <h2 id="summary-heading">Order summary</h2>
         <dl>
           <div><dt>Subtotal</dt><dd id="cart-subtotal">Not available</dd></div>
-          <div><dt>Delivery fee (fixed)</dt><dd>0 FCFA</dd></div>
+          <div><dt>Delivery fee</dt><dd>0 FCFA</dd></div>
           <div class="cart-summary__total"><dt>Final total</dt><dd id="cart-total">Not available</dd></div>
         </dl>
-        <p id="cart-readiness" role="status" aria-atomic="true">Totals and checkout eligibility are available after the current meal catalogue loads.</p>
+        <p id="cart-readiness" role="status" aria-atomic="true">Loading your order total.</p>
         <a class="button" id="proceed-checkout" href="checkout.html" hidden>Proceed to checkout</a>
       </section>
       <p><a class="button" href="menu.html">Keep browsing</a></p>
     </section>
     <aside class="demo-notice" aria-labelledby="demo-heading">
-      <h2 id="demo-heading">Educational project</h2>
-      <p>Demo only: no real payments or deliveries.</p>
+      <h2 id="demo-heading">Educational simulation</h2>
+      <p>QuickBite is an educational simulation. No real payments or deliveries take place.</p>
     </aside>
   </main>
   <footer class="site-footer">

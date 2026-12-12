@@ -188,7 +188,7 @@ test("checkout defaults to persistence, shows authoritative receipt, clears cart
   assert.equal(page.calls.filter(c => c.url === "/api/orders").length, 0);
   await page.submit(); assert.equal(page.raw, null); assert.equal(page.badge.textContent, "Cart (0)");
   assert.equal(page.elements["demo-confirmation"].hidden, false);
-  assert.match(page.elements["confirmation-notice"].textContent, /stored in the database/);
+  assert.match(page.elements["confirmation-notice"].textContent, /Your order is saved/);
   assert.equal(page.elements["delivery-fields"].disabled, true); assert(page.elements["confirmation-heading"].focused);
   await page.submit(); assert.equal(page.calls.filter(c => c.url === "/api/orders").length, 1);
 });
@@ -247,5 +247,5 @@ test("empty checkout with no previous authorization redirects; explicit learning
   learning.elements["checkout-mode"].value = "mock";
   learning.elements["checkout-mode"].events.change(); await tick(); await learning.submit();
   assert(learning.calls.every(c => c.url !== "/api/orders"));
-  assert.match(learning.elements["confirmation-notice"].textContent, /Explicit learning mode/);
+  assert.match(learning.elements["confirmation-notice"].textContent, /This preview is not saved and disappears when you refresh/);
 });
